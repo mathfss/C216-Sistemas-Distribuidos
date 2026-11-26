@@ -7,6 +7,7 @@ from sqlalchemy.pool import StaticPool
 from app.database.base import Base
 from app.database.session import get_db
 from app.main import app
+from app.models import Task  # noqa: F401
 
 # Banco SQLite em memoria isolado para os testes
 TEST_DATABASE_URL = "sqlite:///:memory:"

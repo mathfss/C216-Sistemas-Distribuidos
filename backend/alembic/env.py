@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from app.core.config import settings
 from app.database.base import Base
+from app.models import Task  # noqa: F401
 
 # Alembic Config object
 config = context.config
