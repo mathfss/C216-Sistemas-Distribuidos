@@ -29,6 +29,14 @@ function DashboardIcon() {
   );
 }
 
+function FolderIcon() {
+  return (
+    <IconBase>
+      <path d="M2.25 4.25A1.25 1.25 0 0 1 3.5 3h3l1.25 1.5h4.75a1.25 1.25 0 0 1 1.25 1.25v6A1.25 1.25 0 0 1 12.5 13h-9a1.25 1.25 0 0 1-1.25-1.25v-7.5Z" />
+    </IconBase>
+  );
+}
+
 function SearchIcon() {
   return (
     <IconBase>
@@ -167,6 +175,7 @@ export function Sidebar({
   const [categoriesOpen, setCategoriesOpen] = useState(true);
 
   const isDashboardActive = activePage === "dashboard";
+  const isProjectsActive = activePage === "projects";
   const isAllTasksActive =
     activePage === "tasks" &&
     !filters.status &&
@@ -240,6 +249,15 @@ export function Sidebar({
             label="Dashboard"
             onClick={() => {
               onSelectPage?.("dashboard");
+              if (onCloseMobile) onCloseMobile();
+            }}
+          />
+          <NavButton
+            active={isProjectsActive}
+            icon={<FolderIcon />}
+            label="Projetos"
+            onClick={() => {
+              onSelectPage?.("projects");
               if (onCloseMobile) onCloseMobile();
             }}
           />

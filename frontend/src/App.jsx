@@ -6,6 +6,7 @@ import {
   RecentActivityPanel,
 } from "./components/DashboardPanels";
 import { DeleteModal } from "./components/DeleteModal";
+import { ProjectsView } from "./components/ProjectsView";
 import { Sidebar } from "./components/Sidebar";
 import { TaskFilters } from "./components/TaskFilters";
 import { TaskList } from "./components/TaskList";
@@ -42,6 +43,7 @@ function getCurrentViewTitle(filters, activePage) {
     return CATEGORY_LABELS[filters.category] ?? filters.category;
   }
   if (filters.priority === "urgent") return "Urgentes";
+  if (activePage === "projects") return "Projetos e frentes técnicas";
   if (activePage === "board") return "Kanban Board";
   return activePage === "tasks" ? "Lista de tarefas" : "Visão geral da equipe";
 }
@@ -201,6 +203,19 @@ export default function App() {
                   <button
                     type="button"
                     role="tab"
+                    aria-selected={activePage === "projects"}
+                    onClick={() => setActivePage("projects")}
+                    className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                      activePage === "projects"
+                        ? "bg-white/[0.1] text-white"
+                        : "text-zinc-400 hover:text-zinc-200"
+                    }`}
+                  >
+                    Projetos
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
                     aria-selected={activePage === "board"}
                     onClick={() => setActivePage("board")}
                     className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
@@ -260,7 +275,19 @@ export default function App() {
           </div>
         )}
 
-        {activePage === "tasks" ? (
+        {activePage === "projects" ? (
+          <ProjectsView
+            tasks={tasks}
+            summary={summary}
+            loading={loading}
+            loadError={loadError}
+            onNewTask={handleOpenCreate}
+            onOpenProject={(category) => {
+              setFilters({ ...EMPTY_FILTERS, category });
+              setActivePage("tasks");
+            }}
+          />
+        ) : activePage === "tasks" ? (
           <TaskListView
             tasks={tasks}
             summary={summary}
