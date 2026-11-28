@@ -208,10 +208,9 @@ describe("App Integration", () => {
     );
 
     render(<App />);
-    await screen.findByText("Criar tela de filtros");
-
-    const editButtons = screen.getAllByRole("button", { name: "Editar" });
-    await user.click(editButtons[1]);
+    const titleNode = await screen.findByText("Criar tela de filtros");
+    const card = titleNode.closest("li");
+    await user.click(within(card).getByRole("button", { name: "Editar" }));
 
     const dialog = screen.getByRole("dialog");
     const titleInput = within(dialog).getByLabelText("Título");
@@ -274,10 +273,9 @@ describe("App Integration", () => {
     );
 
     render(<App />);
-    await screen.findByText("Criar tela de filtros");
-
-    const deleteButtons = screen.getAllByRole("button", { name: "Excluir" });
-    await user.click(deleteButtons[1]);
+    const titleNode = await screen.findByText("Criar tela de filtros");
+    const card = titleNode.closest("li");
+    await user.click(within(card).getByRole("button", { name: "Excluir" }));
 
     const dialog = screen.getByRole("dialog");
     await user.click(
