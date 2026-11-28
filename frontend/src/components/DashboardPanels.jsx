@@ -346,6 +346,7 @@ export function FocusTimerPanel({ tasks }) {
 
   return (
     <section
+      data-theme-surface="dark"
       aria-label="Cronômetro de foco"
       className="relative overflow-hidden rounded-2xl border border-[#3B3380]/60 bg-gradient-to-b from-[#11111F] via-[#211E4F] to-[#6355D8] p-5 text-center"
     >

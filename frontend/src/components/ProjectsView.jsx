@@ -206,7 +206,7 @@ export function ProjectsView({
           <button
             type="button"
             onClick={onNewTask}
-            className="rounded-lg border border-[#2DD4A4]/30 bg-[#1B4A41] px-3.5 py-1.5 text-xs font-medium text-[#6EE7C8] transition-colors hover:bg-[#225C51]"
+            className="tf-btn-accent rounded-lg border border-[#2DD4A4]/30 bg-emerald-600 px-3.5 py-1.5 text-xs font-medium whitespace-nowrap text-white transition-colors hover:bg-emerald-500"
           >
             + Nova demanda
           </button>

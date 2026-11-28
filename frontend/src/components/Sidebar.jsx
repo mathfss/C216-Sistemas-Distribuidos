@@ -3,6 +3,7 @@ import { TASK_CATEGORIES, TASK_STATUSES } from "../constants/tasks";
 import { CategoryIcon } from "./CategoryBadge";
 import { PriorityIcon } from "./PriorityBadge";
 import { TaskFlowLogo, TaskFlowWordmark } from "./TaskFlowLogo";
+import { ThemeToggle } from "./ThemeToggle";
 
 function IconBase({ children, className = "h-[15px] w-[15px] shrink-0" }) {
   return (
@@ -208,6 +209,7 @@ export function Sidebar({
         </button>
 
         <div className="flex items-center gap-1">
+          <ThemeToggle />
           <button
             type="button"
             onClick={() => {

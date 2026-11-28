@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { TaskFlowLogo, TaskFlowWordmark } from "../TaskFlowLogo";
+import { ThemeToggle } from "../ThemeToggle";
 
 const SHOWCASE_SLIDES = [
   {
@@ -20,7 +21,7 @@ export const AUTH_INPUT =
   "h-11 w-full rounded-lg border border-white/[0.08] bg-[#1E1E2D] px-3.5 text-sm text-zinc-100 placeholder:text-[#787896] transition-colors hover:border-white/[0.15] focus:border-[#7C6AF7] focus:bg-[#191926] focus:ring-2 focus:ring-[#7C6AF7]/25 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50";
 
 export const AUTH_PRIMARY_BTN_BASE =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#5E4FD4] via-[#6E5CEB] to-[#7C6AF7] px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm shadow-[#7C6AF7]/25 transition-all hover:brightness-110 focus:ring-2 focus:ring-[#7C6AF7]/40 focus:outline-none disabled:cursor-not-allowed disabled:opacity-55";
+  "tf-btn-accent inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#5E4FD4] via-[#6E5CEB] to-[#7C6AF7] px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm shadow-[#7C6AF7]/25 transition-all hover:brightness-110 focus:ring-2 focus:ring-[#7C6AF7]/40 focus:outline-none disabled:cursor-not-allowed disabled:opacity-55";
 
 export const AUTH_PRIMARY_BTN = `w-full ${AUTH_PRIMARY_BTN_BASE}`;
 
@@ -251,6 +252,7 @@ export function AuthLayout({
     <div className="flex min-h-screen w-full items-center justify-center bg-[#07070D] p-3 text-zinc-100 sm:p-6">
       <div className="grid w-full max-w-[1140px] grid-cols-1 gap-4 lg:min-h-[680px] lg:grid-cols-2">
         <aside
+          data-theme-surface="dark"
           aria-label="Apresentação do TaskFlow"
           className="relative hidden flex-col justify-between overflow-hidden rounded-[22px] border border-white/[0.07] bg-[#0B0914] p-7 lg:flex"
         >
@@ -302,21 +304,28 @@ export function AuthLayout({
           </div>
         </aside>
 
-        <section className="flex flex-col justify-center rounded-[22px] border border-white/[0.07] bg-gradient-to-b from-[#131223] via-[#10101B] to-[#0C0C15] px-6 py-9 sm:px-14 sm:py-12">
+        <section className="tf-auth-form-panel relative flex flex-col justify-center rounded-[22px] border border-white/[0.07] bg-gradient-to-b from-[#131223] via-[#10101B] to-[#0C0C15] px-6 py-9 sm:px-14 sm:py-12">
+          <div className="hidden lg:absolute lg:top-5 lg:right-5 lg:block">
+            <ThemeToggle />
+          </div>
+
           <div className="mb-8 flex items-center justify-between lg:hidden">
             <div className="flex items-center gap-2">
               <TaskFlowLogo size={24} />
               <TaskFlowWordmark className="text-[15px]" />
             </div>
-            {topActionLabel && onTopAction && (
-              <button
-                type="button"
-                onClick={onTopAction}
-                className="rounded-full border border-white/[0.1] bg-white/[0.05] px-3 py-1 text-xs text-zinc-300"
-              >
-                {topActionLabel} →
-              </button>
-            )}
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              {topActionLabel && onTopAction && (
+                <button
+                  type="button"
+                  onClick={onTopAction}
+                  className="rounded-full border border-white/[0.1] bg-white/[0.05] px-3 py-1 text-xs text-zinc-300"
+                >
+                  {topActionLabel} →
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="mx-auto w-full max-w-[390px]">

@@ -16,13 +16,13 @@ export const UI_CHIP_INPUT =
   "h-8 rounded-md border border-[#2B2C42] bg-[#1D1E2C] px-2.5 text-xs font-medium text-zinc-200 placeholder:text-[#6B6B85] transition-colors hover:border-[#3E405E] hover:bg-[#232436] focus:border-[#7C6AF7]/70 focus:ring-2 focus:ring-[#7C6AF7]/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50";
 
 export const UI_BTN_PRIMARY =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#6D5DF6] px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#7E70FA] focus:ring-2 focus:ring-[#7C6AF7]/40 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50";
+  "tf-btn-accent inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#6D5DF6] px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#7E70FA] focus:ring-2 focus:ring-[#7C6AF7]/40 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50";
 
 export const UI_BTN_SECONDARY =
   "inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#2D2E44] bg-[#1D1E2B] px-3.5 py-1.5 text-xs font-medium whitespace-nowrap text-zinc-200 transition-colors hover:border-[#3E405E] hover:bg-[#252638] hover:text-white focus:ring-2 focus:ring-white/15 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50";
 
 export const UI_BTN_DANGER =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg bg-rose-600/90 px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-rose-500 focus:ring-2 focus:ring-rose-500/40 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50";
+  "tf-btn-accent inline-flex items-center justify-center gap-1.5 rounded-lg bg-rose-600/90 px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-rose-500 focus:ring-2 focus:ring-rose-500/40 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50";
 
 export const UI_ALERT_ERROR =
   "rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-xs text-rose-300";
