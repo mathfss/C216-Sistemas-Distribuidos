@@ -2,7 +2,7 @@
 
 Projeto Final da disciplina **C216 — Sistemas Distribuídos** (2026.2).
 
-O **TaskFlow** é uma aplicação web full-stack para gestão de tarefas e demandas de times de tecnologia. A aplicação permite acompanhar o andamento do projeto por meio de um painel de métricas, filtrar demandas por diferentes critérios e realizar todo o ciclo CRUD com persistência em banco de dados relacional.
+O **TaskFlow** é uma aplicação web full-stack para gestão de tarefas, projetos e fluxo de trabalho de times de tecnologia. A aplicação conta com autenticação real, onboarding guiado com isolamento por workspace, múltiplas visualizações (Overview, Projetos, Kanban com drag-and-drop e Lista compacta), painel lateral de detalhes, alternância entre tema escuro/claro e persistência real em PostgreSQL.
 
 ## Vídeo demonstrativo
 
@@ -10,17 +10,27 @@ O **TaskFlow** é uma aplicação web full-stack para gestão de tarefas e deman
 
 ## Funcionalidades
 
-- **CRUD completo pela interface:** criação, consulta, edição completa, mudança rápida de status e exclusão com modal de confirmação.
-- **Dashboard de métricas:** total de tarefas, em progresso, concluídas, urgentes em aberto e barra de progresso geral (`completion_rate`).
-- **Filtros combinados e busca:** busca textual em título e descrição (case-insensitive) combinada com filtros por categoria, prioridade e status.
-- **Feedback visual:** estados de carregamento, lista vazia, destaque para tarefas atrasadas, validação local imediata e exibição de mensagens de erro da API mantendo os dados preenchidos no formulário.
+### Autenticação, sessões e workspaces
+- **Cadastro e login reais:** senhas armazenadas com hash `scrypt` + salt aleatório, tokens JWT HS256 vinculados a sessões persistidas em banco (`user_sessions`) e cookies `HttpOnly` com opção **Lembrar-me** (12h padrão / 30 dias com *Lembrar-me*).
+- **Logout com revogação no servidor:** encerra a sessão no PostgreSQL (`revoked_at`), rejeitando qualquer reutilização de token com `401 Unauthorized`.
+- **Proteção de rotas e isolamento multi-workspace:** redirecionamento automático de usuários não autenticados para `/login`, tratamento global de sessões expiradas e autorização por workspace via `X-Workspace-Id` (`403` para workspaces não autorizados; `404` para tarefas de outro workspace).
+- **Recuperação de senha:** solicitação por e-mail com token opaco de uso único (`password_reset_tokens`, validade de 30 min), suporte opcional a envio via SMTP (com atalho de modo dev local quando SMTP não está configurado) e tratamento de tokens expirados ou já utilizados.
+- **Login com Google (opcional):** habilitado automaticamente quando `GOOGLE_CLIENT_ID` é configurado nas variáveis de ambiente.
+- **Onboarding guiado:** criação do workspace, definição do primeiro projeto técnico e convite opcional de membros por e-mail (com aceite automático quando o convidado se cadastra).
+
+### Gestão de tarefas e interface
+- **Overview (Dashboard):** 4 KPIs com mini-gráficos, Sprint Board integrado, painel de **Frentes ativas** (progresso por categoria), **Carga por prioridade**, **Atividade recente** e **Cronômetro de foco** funcional.
+- **Projetos:** consolidação das frentes técnicas em 4 colunas de status (**Ativos**, **Pausados**, **Planejados**, **Concluídos**) com metas de conclusão e filtros por urgentes/atrasos.
+- **Kanban Board:** colunas por status com drag-and-drop nativo (`PATCH /tasks/{id}/status`) e ordenação rápida por prioridade.
+- **Lista de tarefas:** visualização compacta agrupável por status, prioridade ou categoria, ações contextuais no hover e inspetor lateral de propriedades e progresso.
+- **Modal de criação e Drawer de detalhes:** criação rápida com metadados inline e drawer amplo para edição, visualização de tarefas relacionadas na mesma categoria e notas de atividade.
+- **Tema escuro e tema claro:** alternância acessível na sidebar e nas telas de autenticação usando `color-scheme` + `light-dark()`, prevenção de FOUC, persistência em `localStorage` e sincronização entre abas.
 
 ### Regras de negócio no backend
-
-- **Anti-duplicidade ativa (`409 Conflict`):** não permite duas tarefas ativas (`pending` ou `in_progress`) com o mesmo título na mesma categoria.
+- **Anti-duplicidade ativa (`409 Conflict`):** não permite duas tarefas ativas (`pending` ou `in_progress`) com o mesmo título na mesma categoria dentro do mesmo workspace.
 - **Prazo obrigatório para urgentes (`422`):** tarefas com prioridade `urgent` exigem `due_date` preenchida e não aceitam data no passado ao criar ou alterar urgência.
 - **Transição de status (`422`):** tarefas canceladas (`canceled`) não podem ir direto para concluídas (`done`) sem serem reabertas antes.
-- **Validações de schema (`422`):** título entre 3 e 120 caracteres, descrição até 1000 caracteres e horas estimadas entre 1 e 200.
+- **Validações de schema (`422`):** título entre 3 e 120 caracteres, descrição até 1000 caracteres, horas estimadas entre 1 e 200, e-mail válido, senha forte (mín. 8 caracteres, maiúscula, minúscula e número) e aceite de termos no cadastro.
 
 ## Tecnologias
 
@@ -28,7 +38,7 @@ O **TaskFlow** é uma aplicação web full-stack para gestão de tarefas e deman
 | --- | --- |
 | Backend | Python 3.11, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic, psycopg 3, Poetry |
 | Banco de dados | PostgreSQL 16 |
-| Frontend | React 19, JavaScript, Vite, Tailwind CSS v4, `fetch` nativo |
+| Frontend | React 19, JavaScript, Vite 8, Tailwind CSS v4, `fetch` nativo |
 | Qualidade e testes | Ruff, Pytest, Biome, Vitest, Testing Library, Playwright |
 | Infraestrutura e CI | Docker, Docker Compose, Makefile, GitHub Actions |
 
@@ -37,32 +47,40 @@ O **TaskFlow** é uma aplicação web full-stack para gestão de tarefas e deman
 ```text
 .
 ├── backend/
-│   ├── alembic/                 # Migrations versionadas (001_create_tasks.py)
+│   ├── alembic/
+│   │   └── versions/            # 001_create_tasks.py e 002_add_auth_and_workspaces.py
 │   ├── app/
-│   │   ├── api/routes/          # Endpoints HTTP (tasks.py, system.py)
-│   │   ├── core/                # Configuracoes via variaveis de ambiente
+│   │   ├── api/
+│   │   │   ├── deps.py          # Dependencias de sessao (401) e workspace autorizado (403)
+│   │   │   └── routes/          # auth.py, tasks.py, system.py
+│   │   ├── core/                # config.py (env vars) e security.py (scrypt + JWT HS256)
 │   │   ├── database/            # Engine, sessao SQLAlchemy e Base
-│   │   ├── models/              # Model Task e enums (Status, Priority, Category)
-│   │   ├── repositories/        # Consultas e agregacoes SQLAlchemy
-│   │   ├── schemas/             # Contratos Pydantic de entrada e saida
-│   │   ├── services/            # Regras de negocio (TaskService)
-│   │   └── main.py              # Instancia FastAPI, CORS e rotas
+│   │   ├── models/              # Task, User, Workspace, WorkspaceMember, Project, UserSession, etc.
+│   │   ├── repositories/        # Consultas SQLAlchemy (task_repository.py, auth_repository.py)
+│   │   ├── schemas/             # Contratos Pydantic (task.py, auth.py)
+│   │   ├── services/            # Regras de negocio (task_service.py, auth_service.py)
+│   │   └── main.py              # Instancia FastAPI, lifespan, CORS com credenciais e rotas
 │   ├── tests/                   # Testes unitarios e de integracao (Pytest)
 │   ├── Dockerfile
 │   └── pyproject.toml
 ├── frontend/
+│   ├── public/                  # logo.svg e favicon.svg
 │   ├── src/
-│   │   ├── components/          # TaskSummary, TaskFilters, TaskList, TaskCard, TaskModal, DeleteModal
-│   │   ├── constants/           # Rotulos em portugues e estilos de badges
-│   │   ├── services/            # Cliente HTTP com fetch (tasks.js)
+│   │   ├── components/
+│   │   │   ├── auth/            # AuthLayout, LoginView, RegisterView, ForgotPasswordView, ResetPasswordView, OnboardingView
+│   │   │   └── ...              # Sidebar, TaskSummary, DashboardPanels, ProjectsView, TaskList, TaskCard, TaskListView, TaskModal, DeleteModal, CategoryBadge, PriorityBadge, TaskFlowLogo, ThemeToggle
+│   │   ├── constants/           # Rotulos em portugues e enums de UI
+│   │   ├── hooks/               # useTheme.js
+│   │   ├── services/            # apiClient.js, auth.js, tasks.js
+│   │   ├── styles/              # ui.js (tokens compartilhados de modais/inputs/botoes)
 │   │   ├── validation.js        # Validacoes client-side
-│   │   └── App.jsx              # Orquestracao de estado e interface
+│   │   └── App.jsx              # Roteamento, protecao de sessao e orquestracao principal
 │   ├── tests/                   # Vitest (unit/integration) e Playwright (e2e)
 │   ├── Dockerfile
 │   └── package.json
 ├── .github/workflows/           # Pipelines de CI (ci-backend.yml, ci-frontend.yml)
 ├── compose.yml                  # Orquestracao dos servicos db, api e frontend
-├── .env.example                 # Modelo de variaveis de ambiente
+├── .env.example                 # Modelo de variaveis de ambiente (sem segredos reais)
 └── Makefile                     # Comandos de execucao, migrations e testes
 ```
 
@@ -83,13 +101,18 @@ Principais variáveis configuradas em `.env.example`:
 
 | Variável | Padrão | Descrição |
 | --- | --- | --- |
-| `API_PORT` | `8000` | Porta publicada da API FastAPI |
-| `FRONTEND_PORT` | `5173` | Porta publicada do frontend Vite |
-| `DB_PORT` | `5432` | Porta publicada do PostgreSQL |
+| `API_PORT` / `FRONTEND_PORT` / `DB_PORT` | `8000` / `5173` / `5432` | Portas publicadas dos serviços |
 | `VITE_API_URL` | `http://localhost:8000` | URL da API consumida pelo navegador |
+| `FRONTEND_URL` | `http://localhost:5173` | URL base usada nos links de redefinição de senha |
 | `CORS_ORIGINS` | `http://localhost:5173,...` | Origens autorizadas pelo `CORSMiddleware` |
 | `DB_USER` / `DB_PASSWORD` / `DB_NAME` | `postgres` / `postgrespassword` / `taskflow` | Credenciais e nome do banco |
 | `DATABASE_URL` | `postgresql+psycopg://...` | String de conexão do SQLAlchemy/Alembic |
+| `SECRET_KEY` | *(trocar em produção)* | Chave HMAC usada na assinatura dos tokens JWT |
+| `ACCESS_TOKEN_EXPIRE_HOURS` / `REMEMBER_ME_EXPIRE_DAYS` | `12` / `30` | Duração da sessão padrão e com *Lembrar-me* |
+| `RESET_TOKEN_EXPIRE_MINUTES` | `30` | Expiração do link de recuperação de senha |
+| `COOKIE_SECURE` | `false` | Habilitar `true` em ambientes HTTPS |
+| `GOOGLE_CLIENT_ID` | *(vazio)* | Opcional — ativa o botão **Continuar com Google** |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | *(vazio)* | Opcional — envio real de e-mail para recuperação de senha |
 
 ## Como executar
 
@@ -117,6 +140,8 @@ make down        # derruba os containers (adicione -v no docker compose para lim
 - **Healthcheck da API:** http://localhost:8000/health
 - **Status do banco:** http://localhost:8000/db-status
 
+> Ao acessar pela primeira vez em um banco vazio, clique em **Criar conta** (`/signup`), conclua o cadastro e o onboarding rápido (workspace + primeiro projeto) para acessar o painel principal.
+
 ### Execução local (sem contêineres de API/Frontend)
 
 ```bash
@@ -136,25 +161,47 @@ make frontend-dev
 ## Migrations (Alembic)
 
 ```bash
-make db-upgrade                    # aplica todas as migrations pendentes
+make db-upgrade                    # aplica todas as migrations pendentes (001 e 002)
 make db-current                    # mostra a revisao atual aplicada no banco
 make db-migration msg="descricao"  # gera nova migration a partir dos models
 ```
 
 ## Endpoints da API
 
+### Sistema
 | Método | Rota | Status | Descrição |
 | --- | --- | --- | --- |
 | `GET` | `/` | `200` | Informações básicas da aplicação |
 | `GET` | `/health` | `200` | Healthcheck da API |
 | `GET` | `/db-status` | `200` | Verifica conectividade com o PostgreSQL |
-| `GET` | `/tasks/` | `200` | Lista tarefas com filtros (`status`, `priority`, `category`, `search`, `skip`, `limit`) |
-| `GET` | `/tasks/summary` | `200` | Métricas agregadas para o dashboard |
-| `GET` | `/tasks/{task_id}` | `200` / `404` | Consulta uma tarefa por ID |
-| `POST` | `/tasks/` | `201` / `409` / `422` | Cria uma nova tarefa |
-| `PUT` | `/tasks/{task_id}` | `200` / `404` / `409` / `422` | Atualiza todos os dados de uma tarefa |
-| `PATCH` | `/tasks/{task_id}/status` | `200` / `404` / `422` | Altera rapidamente o status de uma tarefa |
-| `DELETE` | `/tasks/{task_id}` | `204` / `404` | Remove uma tarefa |
+
+### Autenticação, Recuperação de Senha e Workspaces
+| Método | Rota | Status | Descrição |
+| --- | --- | --- | --- |
+| `GET` | `/auth/providers` | `200` | Informa se o login com Google está habilitado |
+| `POST` | `/auth/register` | `201` / `409` / `422` | Cria conta local e inicia sessão |
+| `POST` | `/auth/login` | `200` / `401` | Autentica com e-mail/senha (`remember_me`) |
+| `POST` | `/auth/google` | `200` / `401` / `503` | Autentica via Google ID Token (se configurado) |
+| `POST` | `/auth/logout` | `200` / `401` | Revoga a sessão ativa no banco e limpa o cookie |
+| `GET` | `/auth/me` | `200` / `401` | Retorna usuário autenticado e seus workspaces |
+| `POST` | `/auth/forgot-password` | `200` | Gera token de redefinição e envia por SMTP (ou log/atalho dev) |
+| `GET` | `/auth/reset-password/validate` | `200` | Valida se o token de redefinição está ativo |
+| `POST` | `/auth/reset-password` | `200` / `400` / `422` | Redefine a senha e revoga sessões anteriores |
+| `POST` | `/auth/onboarding` | `201` / `401` / `422` | Cria workspace, primeiro projeto e convites iniciais |
+| `GET` | `/workspaces` | `200` / `401` | Lista workspaces do usuário autenticado |
+| `POST` | `/workspaces` | `201` / `401` | Cria novo workspace |
+| `POST` | `/workspaces/{workspace_id}/invitations` | `201` / `403` | Convida membros por e-mail para o workspace |
+
+### Tarefas (rotas protegidas — exigem sessão válida e workspace autorizado)
+| Método | Rota | Status | Descrição |
+| --- | --- | --- | --- |
+| `GET` | `/tasks/` | `200` / `401` / `403` | Lista tarefas do workspace com filtros (`status`, `priority`, `category`, `search`, `skip`, `limit`) |
+| `GET` | `/tasks/summary` | `200` / `401` / `403` | Métricas agregadas para o dashboard |
+| `GET` | `/tasks/{task_id}` | `200` / `401` / `404` | Consulta uma tarefa por ID dentro do workspace |
+| `POST` | `/tasks/` | `201` / `401` / `409` / `422` | Cria uma nova tarefa no workspace |
+| `PUT` | `/tasks/{task_id}` | `200` / `401` / `404` / `409` / `422` | Atualiza todos os dados de uma tarefa |
+| `PATCH` | `/tasks/{task_id}/status` | `200` / `401` / `404` / `422` | Altera rapidamente o status de uma tarefa |
+| `DELETE` | `/tasks/{task_id}` | `204` / `401` / `404` | Remove uma tarefa |
 
 ## Testes e qualidade
 
