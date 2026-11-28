@@ -17,7 +17,7 @@ COMPOSE_FILE      := compose.yml
         frontend-check frontend-test frontend-test-e2e frontend-build \
         check-all e2e \
         docker-build compose-up compose-down compose-logs \
-        compose-ps compose-restart up-build logs-api backend-shell db-shell
+        compose-ps compose-restart up-build down ps logs-api backend-shell db-shell
 
 .DEFAULT_GOAL := help
 
@@ -52,6 +52,8 @@ help:
 	@echo "  make compose-ps         - Status dos containers"
 	@echo "  make compose-restart    - Reinicia os containers"
 	@echo "  make up-build           - Alias para subir containers recriando imagens"
+	@echo "  make down               - Alias para parar os containers"
+	@echo "  make ps                 - Alias para status dos containers"
 	@echo "  make logs-api           - Alias para ver logs do container"
 	@echo "  make backend-shell      - Abre terminal no container do backend"
 	@echo "  make db-shell           - Entra no psql do postgres"
@@ -139,6 +141,8 @@ up-build: compose-up
 compose-down:
 	$(DOCKER_COMPOSE) -f $(COMPOSE_FILE) down
 
+down: compose-down
+
 compose-logs:
 	$(DOCKER_COMPOSE) -f $(COMPOSE_FILE) logs -f
 
@@ -146,6 +150,8 @@ logs-api: compose-logs
 
 compose-ps:
 	$(DOCKER_COMPOSE) -f $(COMPOSE_FILE) ps
+
+ps: compose-ps
 
 compose-restart:
 	$(DOCKER_COMPOSE) -f $(COMPOSE_FILE) restart
