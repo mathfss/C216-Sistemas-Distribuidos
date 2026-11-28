@@ -42,6 +42,7 @@ function getCurrentViewTitle(filters, activePage) {
     return CATEGORY_LABELS[filters.category] ?? filters.category;
   }
   if (filters.priority === "urgent") return "Urgentes";
+  if (activePage === "board") return "Kanban Board";
   return activePage === "tasks" ? "Lista de tarefas" : "Visão geral da equipe";
 }
 
@@ -200,6 +201,19 @@ export default function App() {
                   <button
                     type="button"
                     role="tab"
+                    aria-selected={activePage === "board"}
+                    onClick={() => setActivePage("board")}
+                    className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                      activePage === "board"
+                        ? "bg-white/[0.1] text-white"
+                        : "text-zinc-400 hover:text-zinc-200"
+                    }`}
+                  >
+                    Kanban
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
                     aria-selected={activePage === "tasks"}
                     onClick={() => setActivePage("tasks")}
                     className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
@@ -259,6 +273,66 @@ export default function App() {
             onStatusChange={handleStatusChange}
             busyTaskId={busyTaskId}
           />
+        ) : activePage === "board" ? (
+          <div className="mx-auto w-full max-w-[1440px] flex-1 space-y-4 p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-[#7C7C96]">
+                Arraste os cards entre as colunas para atualizar o status no
+                PostgreSQL.
+              </p>
+              <div className="flex items-center gap-1">
+                {QUICK_BOARD_CATEGORIES.map(({ value, label }) => {
+                  const active = filters.category === value;
+                  return (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() =>
+                        setFilters((current) => ({
+                          ...current,
+                          category: value,
+                        }))
+                      }
+                      className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                        active
+                          ? "border border-[#7C6AF7]/30 bg-[#7C6AF7]/18 text-[#C4BAFF]"
+                          : "text-[#7C7C96] hover:bg-white/[0.04] hover:text-zinc-200"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {loading && (
+              <p className="py-8 text-center text-xs text-[#7C7C96]">
+                Carregando tarefas...
+              </p>
+            )}
+
+            {loadError && (
+              <p
+                role="alert"
+                className="rounded-xl border border-rose-400/25 bg-rose-500/10 p-3 text-xs text-rose-300"
+              >
+                {loadError}
+              </p>
+            )}
+
+            {!loading && !loadError && (
+              <TaskList
+                tasks={tasks}
+                hasActiveFilters={hasActiveFilters}
+                onNewTask={handleOpenCreate}
+                onEdit={handleOpenEdit}
+                onDelete={setDeletingTask}
+                onStatusChange={handleStatusChange}
+                busyTaskId={busyTaskId}
+              />
+            )}
+          </div>
         ) : (
           <div className="mx-auto w-full max-w-[1440px] flex-1 space-y-4 p-4 sm:p-5">
             <TaskSummary summary={summary} tasks={tasks} />
@@ -338,6 +412,7 @@ export default function App() {
                     <TaskList
                       tasks={tasks}
                       hasActiveFilters={hasActiveFilters}
+                      onNewTask={handleOpenCreate}
                       onEdit={handleOpenEdit}
                       onDelete={setDeletingTask}
                       onStatusChange={handleStatusChange}
