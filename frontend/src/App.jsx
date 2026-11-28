@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AuthSpinner } from "./components/auth/AuthLayout";
+import { ForgotPasswordView } from "./components/auth/ForgotPasswordView";
+import { LoginView } from "./components/auth/LoginView";
+import { OnboardingView } from "./components/auth/OnboardingView";
+import { RegisterView } from "./components/auth/RegisterView";
+import { ResetPasswordView } from "./components/auth/ResetPasswordView";
 import {
   CategoryProgressPanel,
   FocusTimerPanel,
@@ -9,11 +15,20 @@ import { DeleteModal } from "./components/DeleteModal";
 import { ProjectsView } from "./components/ProjectsView";
 import { Sidebar } from "./components/Sidebar";
 import { TaskFilters } from "./components/TaskFilters";
+import { TaskFlowLogo, TaskFlowWordmark } from "./components/TaskFlowLogo";
 import { TaskList } from "./components/TaskList";
 import { TaskListView } from "./components/TaskListView";
 import { TaskModal } from "./components/TaskModal";
 import { TaskSummary } from "./components/TaskSummary";
 import { CATEGORY_LABELS, STATUS_LABELS } from "./constants/tasks";
+import {
+  clearSessionStorage,
+  getStoredWorkspaceId,
+  saveStoredToken,
+  saveStoredWorkspaceId,
+  setUnauthorizedHandler,
+} from "./services/apiClient";
+import { getAuthProviders, getCurrentUser, logoutUser } from "./services/auth";
 import {
   createTask,
   deleteTask,
@@ -38,6 +53,23 @@ const QUICK_BOARD_CATEGORIES = [
   { value: "devops", label: "DevOps" },
 ];
 
+const PUBLIC_PATHS = new Set([
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/reset-password",
+]);
+
+function getCurrentLocation() {
+  if (typeof window === "undefined") {
+    return { pathname: "/", search: "" };
+  }
+  return {
+    pathname: window.location.pathname || "/",
+    search: window.location.search || "",
+  };
+}
+
 function getCurrentViewTitle(filters, activePage) {
   if (filters.status) return STATUS_LABELS[filters.status] ?? filters.status;
   if (filters.category) {
@@ -49,7 +81,22 @@ function getCurrentViewTitle(filters, activePage) {
   return activePage === "tasks" ? "Lista de tarefas" : "Visão geral da equipe";
 }
 
-export default function App() {
+function resolveInitialWorkspaceId(workspaces) {
+  if (!workspaces || workspaces.length === 0) return null;
+  const saved = Number(getStoredWorkspaceId());
+  if (saved && workspaces.some((ws) => ws.id === saved)) {
+    return saved;
+  }
+  return workspaces[0].id;
+}
+
+function WorkspaceApp({
+  user,
+  workspaces,
+  activeWorkspace,
+  onSelectWorkspace,
+  onLogout,
+}) {
   const [activePage, setActivePage] = useState("dashboard");
   const [tasks, setTasks] = useState([]);
   const [summary, setSummary] = useState(null);
@@ -67,12 +114,13 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const searchInputRef = useRef(null);
 
+  const workspaceId = activeWorkspace?.id ?? null;
   const hasActiveFilters = Boolean(
     filters.search || filters.category || filters.priority || filters.status,
   );
 
-  // reloadKey forca recarregamento de lista e resumo apos qualquer mutacao CRUD
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reloadKey dispara refresh intencional
+  // reloadKey e workspaceId forcam recarregamento de lista e resumo apos mutacoes ou troca de workspace
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reloadKey e workspaceId disparam refresh intencional
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -96,7 +144,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [filters, reloadKey]);
+  }, [filters, reloadKey, workspaceId]);
 
   useEffect(() => {
     if (!feedbackMessage) return undefined;
@@ -162,6 +210,11 @@ export default function App() {
         onSelectFilter={setFilters}
         onNewTask={handleOpenCreate}
         onFocusSearch={() => searchInputRef.current?.focus()}
+        user={user}
+        workspaces={workspaces}
+        activeWorkspace={activeWorkspace}
+        onSelectWorkspace={onSelectWorkspace}
+        onLogout={onLogout}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
@@ -190,8 +243,9 @@ export default function App() {
 
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="font-display text-lg font-bold tracking-tight text-white">
-                  TaskFlow
+                <TaskFlowLogo size={24} className="md:hidden" />
+                <h1>
+                  <TaskFlowWordmark className="text-lg" />
                 </h1>
 
                 <div
@@ -533,5 +587,226 @@ export default function App() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function App() {
+  const [location, setLocation] = useState(getCurrentLocation);
+  const [authStatus, setAuthStatus] = useState("checking");
+  const [user, setUser] = useState(null);
+  const [workspaces, setWorkspaces] = useState([]);
+  const [activeWorkspaceId, setActiveWorkspaceId] = useState(null);
+  const [providers, setProviders] = useState({ google_enabled: false });
+  const [authNotice, setAuthNotice] = useState("");
+
+  const navigate = useCallback((to, { replace = false } = {}) => {
+    if (typeof window === "undefined") return;
+    const url = new URL(to, window.location.origin);
+    const nextPath = url.pathname || "/";
+    const nextSearch = url.search || "";
+    if (replace) {
+      window.history.replaceState({}, "", `${nextPath}${nextSearch}`);
+    } else {
+      window.history.pushState({}, "", `${nextPath}${nextSearch}`);
+    }
+    setLocation({ pathname: nextPath, search: nextSearch });
+  }, []);
+
+  useEffect(() => {
+    function handlePopState() {
+      setLocation(getCurrentLocation());
+    }
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler((message) => {
+      clearSessionStorage();
+      setUser(null);
+      setWorkspaces([]);
+      setActiveWorkspaceId(null);
+      setAuthStatus("unauthenticated");
+      setAuthNotice(message || "Sessão expirada. Faça login novamente.");
+      navigate("/login", { replace: true });
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [navigate]);
+
+  useEffect(() => {
+    let active = true;
+
+    getAuthProviders()
+      .then((data) => {
+        if (active && data) setProviders(data);
+      })
+      .catch(() => {
+        // Mantem provedor padrao caso nao responda
+      });
+
+    getCurrentUser()
+      .then((data) => {
+        if (!active) return;
+        const nextWorkspaces = data.workspaces ?? [];
+        const wsId = resolveInitialWorkspaceId(nextWorkspaces);
+        saveStoredWorkspaceId(wsId);
+        setUser(data.user);
+        setWorkspaces(nextWorkspaces);
+        setActiveWorkspaceId(wsId);
+        setAuthStatus("authenticated");
+      })
+      .catch(() => {
+        if (!active) return;
+        clearSessionStorage();
+        setUser(null);
+        setWorkspaces([]);
+        setActiveWorkspaceId(null);
+        setAuthStatus("unauthenticated");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const needsOnboarding =
+    authStatus === "authenticated" &&
+    (!user?.onboarding_completed || workspaces.length === 0);
+
+  // Protecao e redirecionamento de rotas conforme estado da sessao
+  useEffect(() => {
+    if (authStatus === "checking") return;
+
+    if (authStatus === "unauthenticated") {
+      if (!PUBLIC_PATHS.has(location.pathname)) {
+        navigate("/login", { replace: true });
+      }
+      return;
+    }
+
+    if (needsOnboarding) {
+      if (location.pathname !== "/onboarding") {
+        navigate("/onboarding", { replace: true });
+      }
+      return;
+    }
+
+    if (
+      PUBLIC_PATHS.has(location.pathname) ||
+      location.pathname === "/onboarding"
+    ) {
+      navigate("/", { replace: true });
+    }
+  }, [authStatus, needsOnboarding, location.pathname, navigate]);
+
+  function handleAuthSuccess(authData, rememberMe) {
+    saveStoredToken(authData.access_token, rememberMe);
+    const nextWorkspaces = authData.workspaces ?? [];
+    const wsId = resolveInitialWorkspaceId(nextWorkspaces);
+    saveStoredWorkspaceId(wsId);
+    setAuthNotice("");
+    setUser(authData.user);
+    setWorkspaces(nextWorkspaces);
+    setActiveWorkspaceId(wsId);
+    setAuthStatus("authenticated");
+
+    if (!authData.user.onboarding_completed || nextWorkspaces.length === 0) {
+      navigate("/onboarding", { replace: true });
+    } else {
+      navigate("/", { replace: true });
+    }
+  }
+
+  function handleOnboardingComplete(onboardingData) {
+    const nextWorkspaces = onboardingData.workspaces ?? [
+      onboardingData.workspace,
+    ];
+    const wsId = onboardingData.workspace?.id ?? nextWorkspaces[0]?.id ?? null;
+    saveStoredWorkspaceId(wsId);
+    setUser(onboardingData.user);
+    setWorkspaces(nextWorkspaces);
+    setActiveWorkspaceId(wsId);
+    navigate("/", { replace: true });
+  }
+
+  function handleSelectWorkspace(workspaceId) {
+    saveStoredWorkspaceId(workspaceId);
+    setActiveWorkspaceId(workspaceId);
+  }
+
+  async function handleLogout() {
+    try {
+      await logoutUser();
+    } catch {
+      // Encerra localmente mesmo se a sessao ja estiver expirada no servidor
+    } finally {
+      clearSessionStorage();
+      setUser(null);
+      setWorkspaces([]);
+      setActiveWorkspaceId(null);
+      setAuthNotice("");
+      setAuthStatus("unauthenticated");
+      navigate("/login", { replace: true });
+    }
+  }
+
+  if (authStatus === "checking") {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#07070D] text-zinc-200">
+        <TaskFlowLogo size={36} />
+        <div className="flex items-center gap-2 text-xs text-[#8A8AA8]">
+          <AuthSpinner />
+          <span>Verificando sessão...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (authStatus === "unauthenticated") {
+    if (location.pathname === "/signup") {
+      return (
+        <RegisterView onSuccess={handleAuthSuccess} onNavigate={navigate} />
+      );
+    }
+    if (location.pathname === "/forgot-password") {
+      return <ForgotPasswordView onNavigate={navigate} />;
+    }
+    if (location.pathname === "/reset-password") {
+      const token = new URLSearchParams(location.search).get("token") || "";
+      return <ResetPasswordView token={token} onNavigate={navigate} />;
+    }
+    return (
+      <LoginView
+        providers={providers}
+        notice={authNotice}
+        onSuccess={handleAuthSuccess}
+        onNavigate={navigate}
+      />
+    );
+  }
+
+  if (needsOnboarding) {
+    return (
+      <OnboardingView
+        user={user}
+        onComplete={handleOnboardingComplete}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  const activeWorkspace =
+    workspaces.find((ws) => ws.id === activeWorkspaceId) ??
+    workspaces[0] ??
+    null;
+
+  return (
+    <WorkspaceApp
+      user={user}
+      workspaces={workspaces}
+      activeWorkspace={activeWorkspace}
+      onSelectWorkspace={handleSelectWorkspace}
+      onLogout={handleLogout}
+    />
   );
 }

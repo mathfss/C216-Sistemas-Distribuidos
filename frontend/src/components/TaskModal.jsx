@@ -19,6 +19,7 @@ import {
   UI_MODAL_SURFACE,
 } from "../styles/ui";
 import { DESCRIPTION_MAX_LENGTH, validateTask } from "../validation";
+import { TaskFlowLogo } from "./TaskFlowLogo";
 
 const PRIORITY_FLAG_COLOR = {
   urgent: "text-rose-400",
@@ -248,6 +249,7 @@ export function TaskModal({
         >
           <div className="flex items-center justify-between border-b border-[#242536] px-5 py-3">
             <div className="flex items-center gap-2 text-xs">
+              <TaskFlowLogo size={20} />
               <h2
                 id="task-modal-title"
                 className="rounded-md bg-[#222334] px-2 py-0.5 font-medium text-zinc-100"
@@ -634,7 +636,7 @@ export function TaskModal({
                   aria-describedby={
                     errors.title ? "task-title-error" : undefined
                   }
-                  className="w-full rounded-lg border border-transparent bg-transparent px-1 py-1 font-display text-2xl font-semibold tracking-tight text-white transition-colors hover:border-[#28293D] focus:border-[#7C6AF7]/70 focus:bg-[#10111A] focus:px-2.5 focus:ring-2 focus:ring-[#7C6AF7]/20 focus:outline-none disabled:opacity-50"
+                  className="w-full rounded-lg border border-transparent bg-transparent px-1 py-1.5 font-display text-2xl leading-snug font-semibold tracking-tight text-white transition-colors hover:border-[#28293D] focus:border-[#7C6AF7]/70 focus:bg-[#10111A] focus:px-2.5 focus:ring-2 focus:ring-[#7C6AF7]/20 focus:outline-none disabled:opacity-50"
                 />
                 {errors.title && (
                   <p
@@ -734,12 +736,7 @@ export function TaskModal({
 
                 <div className="space-y-3 text-xs text-zinc-400">
                   <div className="flex items-center gap-2.5">
-                    <span
-                      aria-hidden="true"
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#7C6AF7]/30 bg-[#7C6AF7]/15 text-[10px] font-semibold text-[#C4BAFF]"
-                    >
-                      TF
-                    </span>
+                    <TaskFlowLogo size={22} />
                     <p>
                       <span className="font-medium text-zinc-200">
                         TaskFlow

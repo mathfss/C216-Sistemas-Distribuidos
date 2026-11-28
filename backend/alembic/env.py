@@ -9,9 +9,9 @@ from alembic import context
 # Adiciona o diretorio backend ao sys.path para importar o modulo app
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
+import app.models  # noqa: F401
 from app.core.config import settings
 from app.database.base import Base
-from app.models import Task  # noqa: F401
 
 # Alembic Config object
 config = context.config

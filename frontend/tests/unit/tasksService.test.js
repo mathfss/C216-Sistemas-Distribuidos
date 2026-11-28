@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  clearSessionStorage,
+  saveStoredToken,
+  saveStoredWorkspaceId,
+} from "../../src/services/apiClient";
+import {
   API_URL,
   createTask,
   deleteTask,
@@ -19,16 +24,28 @@ function jsonResponse(data, status = 200) {
 
 describe("tasks service", () => {
   afterEach(() => {
+    clearSessionStorage();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
-  it("lista tarefas sem filtros e com querystring de filtros", async () => {
+  it("lista tarefas sem filtros, com querystring e cabeçalhos de sessão/workspace", async () => {
+    saveStoredToken("jwt-demo", true);
+    saveStoredWorkspaceId(7);
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse([]));
     vi.stubGlobal("fetch", fetchMock);
 
     await listTasks();
-    expect(fetchMock).toHaveBeenCalledWith(`${API_URL}/tasks/`, undefined);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${API_URL}/tasks/`,
+      expect.objectContaining({
+        credentials: "include",
+        headers: expect.objectContaining({
+          Authorization: "Bearer jwt-demo",
+          "X-Workspace-Id": "7",
+        }),
+      }),
+    );
 
     await listTasks({
       status: "pending",
@@ -38,7 +55,7 @@ describe("tasks service", () => {
     });
     expect(fetchMock).toHaveBeenLastCalledWith(
       `${API_URL}/tasks/?status=pending&priority=urgent&search=api`,
-      undefined,
+      expect.objectContaining({ credentials: "include" }),
     );
   });
 
@@ -48,7 +65,10 @@ describe("tasks service", () => {
 
     const result = await getTaskSummary();
     expect(result).toEqual(summary);
-    expect(fetch).toHaveBeenCalledWith(`${API_URL}/tasks/summary`, undefined);
+    expect(fetch).toHaveBeenCalledWith(
+      `${API_URL}/tasks/summary`,
+      expect.objectContaining({ credentials: "include" }),
+    );
   });
 
   it("cria, atualiza e altera status repassando erros detail do backend", async () => {

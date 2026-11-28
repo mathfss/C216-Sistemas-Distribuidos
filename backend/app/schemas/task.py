@@ -43,6 +43,7 @@ class TaskStatusUpdate(BaseModel):
 
 class TaskRead(TaskBase):
     id: int
+    workspace_id: int | None = None
     status: TaskStatus
     created_at: datetime
     updated_at: datetime

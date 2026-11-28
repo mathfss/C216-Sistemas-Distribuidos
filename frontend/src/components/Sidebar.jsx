@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { TASK_CATEGORIES, TASK_STATUSES } from "../constants/tasks";
+import { TaskFlowLogo, TaskFlowWordmark } from "./TaskFlowLogo";
 
 function IconBase({ children, className = "h-[15px] w-[15px] shrink-0" }) {
   return (
@@ -168,6 +169,11 @@ export function Sidebar({
   onSelectFilter,
   onNewTask,
   onFocusSearch,
+  user = null,
+  workspaces = [],
+  activeWorkspace = null,
+  onSelectWorkspace,
+  onLogout,
   mobileOpen = false,
   onCloseMobile,
 }) {
@@ -201,17 +207,17 @@ export function Sidebar({
       className="flex h-full w-60 shrink-0 flex-col bg-[#08090a] text-zinc-200 select-none"
     >
       <div className="flex h-12 items-center justify-between px-3">
-        <div className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="flex h-5 w-5 items-center justify-center rounded bg-zinc-100 text-[11px] font-bold text-zinc-950"
-          >
-            T
-          </span>
-          <span className="text-[13px] font-semibold tracking-tight text-zinc-100">
-            TaskFlow
-          </span>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            onSelectPage?.("dashboard");
+            if (onCloseMobile) onCloseMobile();
+          }}
+          className="flex items-center gap-2 rounded-md py-1 pr-1.5 text-left transition-opacity hover:opacity-90"
+        >
+          <TaskFlowLogo size={24} />
+          <TaskFlowWordmark className="text-[15px]" />
+        </button>
 
         <div className="flex items-center gap-1">
           <button
@@ -363,8 +369,83 @@ export function Sidebar({
         </div>
       </nav>
 
-      <div className="border-t border-white/[0.06] px-3.5 py-2.5 text-[11px] text-zinc-500">
-        Workspace · Engenharia
+      <div className="space-y-2 border-t border-white/[0.06] px-3 py-2.5">
+        {workspaces.length > 1 ? (
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="sidebar-workspace-select" className="sr-only">
+              Workspace ativo
+            </label>
+            <select
+              id="sidebar-workspace-select"
+              value={activeWorkspace?.id ?? ""}
+              onChange={(event) =>
+                onSelectWorkspace?.(Number(event.target.value))
+              }
+              className="h-7 w-full rounded-md border border-white/[0.08] bg-white/[0.04] px-2 text-[11px] font-medium text-zinc-200 focus:border-[#7C6AF7]/70 focus:outline-none"
+            >
+              {workspaces.map((ws) => (
+                <option key={ws.id} value={ws.id} className="bg-[#12131C]">
+                  Workspace · {ws.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <div className="truncate text-[11px] text-zinc-500">
+            Workspace · {activeWorkspace?.name || "Engenharia"}
+          </div>
+        )}
+
+        {user && (
+          <div className="flex items-center justify-between gap-2 pt-0.5">
+            <div className="flex min-w-0 items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#7C6AF7]/35 bg-[#7C6AF7]/18 text-[10px] font-semibold text-[#D1C8FF]"
+              >
+                {(user.full_name || user.email || "U")
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((part) => part[0]?.toUpperCase() || "")
+                  .join("")}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-[11px] font-medium text-zinc-200">
+                  {user.full_name}
+                </p>
+                <p className="truncate text-[10px] text-zinc-500">
+                  {user.email}
+                </p>
+              </div>
+            </div>
+
+            {onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                aria-label="Sair"
+                title="Sair da conta"
+                className="flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[11px] font-medium text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-zinc-100"
+              >
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5"
+                >
+                  <path d="M6 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1H6" />
+                  <path d="M10.5 11.25 13.75 8l-3.25-3.25" />
+                  <path d="M13.5 8H6" />
+                </svg>
+                <span>Sair</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </aside>
   );

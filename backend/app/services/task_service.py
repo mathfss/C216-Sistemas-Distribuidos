@@ -9,8 +9,9 @@ from app.schemas.task import TaskCreate, TaskSummary, TaskUpdate
 
 
 class TaskService:
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, workspace_id: int | None = None):
         self.repo = TaskRepository(db)
+        self.workspace_id = workspace_id
 
     def list_tasks(
         self,
@@ -23,6 +24,7 @@ class TaskService:
         limit: int = 50,
     ) -> list[Task]:
         return self.repo.list(
+            workspace_id=self.workspace_id,
             status=status_filter,
             priority=priority,
             category=category,
@@ -32,7 +34,7 @@ class TaskService:
         )
 
     def get_task(self, task_id: int) -> Task:
-        task = self.repo.get_by_id(task_id)
+        task = self.repo.get_by_id(task_id, workspace_id=self.workspace_id)
         if task is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -43,7 +45,7 @@ class TaskService:
     def create_task(self, data: TaskCreate) -> Task:
         self._validate_urgent_due_date(data.priority, data.due_date, check_past=True)
         self._ensure_unique_active_title(data.title, data.category)
-        return self.repo.create(data)
+        return self.repo.create(data, workspace_id=self.workspace_id)
 
     def update_task(self, task_id: int, data: TaskUpdate) -> Task:
         task = self.get_task(task_id)
@@ -73,9 +75,12 @@ class TaskService:
         self.repo.delete(task)
 
     def get_summary(self) -> TaskSummary:
-        by_status = self.repo.count_by_status()
-        by_priority = self.repo.count_by_priority()
-        open_by_priority = self.repo.count_by_priority(only_open=True)
+        by_status = self.repo.count_by_status(workspace_id=self.workspace_id)
+        by_priority = self.repo.count_by_priority(workspace_id=self.workspace_id)
+        open_by_priority = self.repo.count_by_priority(
+            workspace_id=self.workspace_id,
+            only_open=True,
+        )
 
         total = sum(by_status.values())
         done = by_status[TaskStatus.DONE]
@@ -116,7 +121,12 @@ class TaskService:
         *,
         exclude_id: int | None = None,
     ) -> None:
-        existing = self.repo.get_active_by_title(title, category, exclude_id=exclude_id)
+        existing = self.repo.get_active_by_title(
+            title,
+            category,
+            workspace_id=self.workspace_id,
+            exclude_id=exclude_id,
+        )
         if existing is not None:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,

@@ -1,7 +1,8 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../src/App";
+import { clearSessionStorage } from "../../src/services/apiClient";
 
 function jsonResponse(data, status = 200) {
   return {
@@ -10,6 +11,27 @@ function jsonResponse(data, status = 200) {
     json: async () => data,
   };
 }
+
+const MOCK_ME = {
+  user: {
+    id: 1,
+    full_name: "Ana Costa",
+    email: "ana@taskflow.dev",
+    auth_provider: "local",
+    onboarding_completed: true,
+    created_at: "2026-11-28T10:00:00Z",
+  },
+  workspaces: [
+    {
+      id: 1,
+      name: "Engenharia",
+      slug: "engenharia",
+      description: "Time principal",
+      role: "owner",
+      projects: [],
+    },
+  ],
+};
 
 const MOCK_SUMMARY = {
   total: 4,
@@ -42,24 +64,48 @@ const MOCK_TASKS = [
   },
 ];
 
+function createAuthedFetch(handler) {
+  return vi.fn((url, options) => {
+    const target = String(url);
+    if (target.includes("/auth/providers")) {
+      return Promise.resolve(jsonResponse({ google_enabled: false }));
+    }
+    if (target.includes("/auth/me")) {
+      return Promise.resolve(jsonResponse(MOCK_ME));
+    }
+    return handler(target, options);
+  });
+}
+
 describe("App Integration", () => {
+  beforeEach(() => {
+    window.history.replaceState({}, "", "/");
+    clearSessionStorage();
+  });
+
   afterEach(() => {
+    clearSessionStorage();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
-  it("exibe estado de carregamento enquanto aguarda a API", () => {
-    vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise(() => {})));
+  it("exibe estado de carregamento enquanto aguarda as tarefas da API", async () => {
+    vi.stubGlobal(
+      "fetch",
+      createAuthedFetch(() => new Promise(() => {})),
+    );
     render(<App />);
 
-    expect(screen.getByText("Carregando tarefas...")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Carregando tarefas..."),
+    ).toBeInTheDocument();
   });
 
   it("renderiza resumo de métricas e lista de tarefas vindas da API", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn((url) => {
-        if (String(url).includes("/tasks/summary")) {
+      createAuthedFetch((target) => {
+        if (target.includes("/tasks/summary")) {
           return Promise.resolve(jsonResponse(MOCK_SUMMARY));
         }
         return Promise.resolve(jsonResponse(MOCK_TASKS));
@@ -82,8 +128,8 @@ describe("App Integration", () => {
   it("exibe estado vazio quando não há tarefas cadastradas", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn((url) => {
-        if (String(url).includes("/tasks/summary")) {
+      createAuthedFetch((target) => {
+        if (target.includes("/tasks/summary")) {
           return Promise.resolve(
             jsonResponse({ ...MOCK_SUMMARY, total: 0, completion_rate: 0 }),
           );
@@ -103,8 +149,8 @@ describe("App Integration", () => {
 
   it("aplica filtros e envia querystring atualizada para a API", async () => {
     const user = userEvent.setup();
-    const fetchMock = vi.fn((url) => {
-      if (String(url).includes("/tasks/summary")) {
+    const fetchMock = createAuthedFetch((target) => {
+      if (target.includes("/tasks/summary")) {
         return Promise.resolve(jsonResponse(MOCK_SUMMARY));
       }
       return Promise.resolve(jsonResponse(MOCK_TASKS));
@@ -124,7 +170,7 @@ describe("App Integration", () => {
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(
         expect.stringContaining("/tasks/?status=pending"),
-        undefined,
+        expect.objectContaining({ credentials: "include" }),
       );
     });
 
@@ -135,10 +181,10 @@ describe("App Integration", () => {
     });
   });
 
-  it("exibe alerta quando não consegue conectar à API", async () => {
+  it("exibe alerta quando não consegue conectar à API de tarefas", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockRejectedValue(new Error("Failed to fetch")),
+      createAuthedFetch(() => Promise.reject(new Error("Failed to fetch"))),
     );
 
     render(<App />);
@@ -153,8 +199,7 @@ describe("App Integration", () => {
   it("cria uma nova tarefa pelo modal e recarrega a lista", async () => {
     const user = userEvent.setup();
     const tasksState = [...MOCK_TASKS];
-    const fetchMock = vi.fn((url, options) => {
-      const target = String(url);
+    const fetchMock = createAuthedFetch((target, options) => {
       if (target.includes("/tasks/summary")) {
         return Promise.resolve(
           jsonResponse({ ...MOCK_SUMMARY, total: tasksState.length }),
@@ -193,8 +238,7 @@ describe("App Integration", () => {
     const tasksState = [...MOCK_TASKS];
     vi.stubGlobal(
       "fetch",
-      vi.fn((url, options) => {
-        const target = String(url);
+      createAuthedFetch((target, options) => {
         if (target.includes("/tasks/summary")) {
           return Promise.resolve(jsonResponse(MOCK_SUMMARY));
         }
@@ -228,8 +272,7 @@ describe("App Integration", () => {
   it("altera o status da tarefa com o botão rápido", async () => {
     const user = userEvent.setup();
     const tasksState = [...MOCK_TASKS];
-    const fetchMock = vi.fn((url, options) => {
-      const target = String(url);
+    const fetchMock = createAuthedFetch((target, options) => {
       if (target.includes("/tasks/summary")) {
         return Promise.resolve(jsonResponse(MOCK_SUMMARY));
       }
@@ -259,8 +302,7 @@ describe("App Integration", () => {
     let tasksState = [...MOCK_TASKS];
     vi.stubGlobal(
       "fetch",
-      vi.fn((url, options) => {
-        const target = String(url);
+      createAuthedFetch((target, options) => {
         if (target.includes("/tasks/summary")) {
           return Promise.resolve(jsonResponse(MOCK_SUMMARY));
         }

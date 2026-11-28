@@ -436,7 +436,7 @@ export function ProjectsView({
                           <h4 className="text-sm font-semibold text-zinc-100 transition-colors group-hover:text-white">
                             {project.meta.name}
                           </h4>
-                          <p className="mt-1 truncate text-xs text-[#7C7C96]">
+                          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#7C7C96]">
                             {project.meta.description}
                           </p>
                         </button>

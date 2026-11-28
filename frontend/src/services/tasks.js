@@ -1,35 +1,6 @@
-export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
-const TASKS_URL = `${API_URL}/tasks/`;
+import { API_URL, apiRequest } from "./apiClient";
 
-async function request(url, options, defaultErrorMessage) {
-  let response;
-  try {
-    response = await fetch(url, options);
-  } catch (_error) {
-    throw new Error("Não foi possível conectar à API.");
-  }
-
-  if (!response.ok) {
-    let message = defaultErrorMessage;
-    try {
-      const data = await response.json();
-      if (data && typeof data.detail === "string") {
-        message = data.detail;
-      } else if (data && Array.isArray(data.detail) && data.detail.length > 0) {
-        message = data.detail[0].msg || defaultErrorMessage;
-      }
-    } catch (_parseError) {
-      // Mantem mensagem padrao caso a resposta nao tenha corpo JSON
-    }
-    throw new Error(message);
-  }
-
-  if (response.status === 204) {
-    return null;
-  }
-
-  return response.json();
-}
+export { API_URL };
 
 export function listTasks(filters = {}) {
   const params = new URLSearchParams();
@@ -41,21 +12,21 @@ export function listTasks(filters = {}) {
   }
 
   const queryString = params.toString();
-  const url = queryString ? `${TASKS_URL}?${queryString}` : TASKS_URL;
-  return request(url, undefined, "Erro ao carregar as tarefas.");
+  const path = queryString ? `/tasks/?${queryString}` : "/tasks/";
+  return apiRequest(path, undefined, "Erro ao carregar as tarefas.");
 }
 
 export function getTaskSummary() {
-  return request(
-    `${API_URL}/tasks/summary`,
+  return apiRequest(
+    "/tasks/summary",
     undefined,
     "Erro ao carregar o resumo das tarefas.",
   );
 }
 
 export function createTask(payload) {
-  return request(
-    TASKS_URL,
+  return apiRequest(
+    "/tasks/",
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -66,8 +37,8 @@ export function createTask(payload) {
 }
 
 export function updateTask(taskId, payload) {
-  return request(
-    `${API_URL}/tasks/${taskId}`,
+  return apiRequest(
+    `/tasks/${taskId}`,
     {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -78,8 +49,8 @@ export function updateTask(taskId, payload) {
 }
 
 export function updateTaskStatus(taskId, status) {
-  return request(
-    `${API_URL}/tasks/${taskId}/status`,
+  return apiRequest(
+    `/tasks/${taskId}/status`,
     {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -90,8 +61,8 @@ export function updateTaskStatus(taskId, status) {
 }
 
 export function deleteTask(taskId) {
-  return request(
-    `${API_URL}/tasks/${taskId}`,
+  return apiRequest(
+    `/tasks/${taskId}`,
     { method: "DELETE" },
     "Erro ao excluir a tarefa.",
   );

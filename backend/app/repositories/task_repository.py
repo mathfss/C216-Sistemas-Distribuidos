@@ -14,6 +14,7 @@ class TaskRepository:
     def list(
         self,
         *,
+        workspace_id: int | None = None,
         status: TaskStatus | None = None,
         priority: TaskPriority | None = None,
         category: TaskCategory | None = None,
@@ -22,6 +23,8 @@ class TaskRepository:
         limit: int = 50,
     ) -> list[Task]:
         query = select(Task)
+        if workspace_id is not None:
+            query = query.where(Task.workspace_id == workspace_id)
         if status is not None:
             query = query.where(Task.status == status)
         if priority is not None:
@@ -36,13 +39,18 @@ class TaskRepository:
         query = query.order_by(Task.created_at.desc(), Task.id.desc()).offset(skip).limit(limit)
         return list(self.db.scalars(query).all())
 
-    def get_by_id(self, task_id: int) -> Task | None:
-        return self.db.get(Task, task_id)
+    def get_by_id(self, task_id: int, workspace_id: int | None = None) -> Task | None:
+        query = select(Task).where(Task.id == task_id)
+        if workspace_id is not None:
+            query = query.where(Task.workspace_id == workspace_id)
+        return self.db.scalars(query).first()
 
     def get_active_by_title(
         self,
         title: str,
         category: TaskCategory,
+        *,
+        workspace_id: int | None = None,
         exclude_id: int | None = None,
     ) -> Task | None:
         query = select(Task).where(
@@ -50,12 +58,17 @@ class TaskRepository:
             Task.category == category,
             Task.status.in_(ACTIVE_STATUSES),
         )
+        if workspace_id is not None:
+            query = query.where(Task.workspace_id == workspace_id)
         if exclude_id is not None:
             query = query.where(Task.id != exclude_id)
         return self.db.scalars(query).first()
 
-    def create(self, data: TaskCreate) -> Task:
-        task = Task(**data.model_dump())
+    def create(self, data: TaskCreate, workspace_id: int | None = None) -> Task:
+        payload = data.model_dump()
+        if workspace_id is not None:
+            payload["workspace_id"] = workspace_id
+        task = Task(**payload)
         self.db.add(task)
         self.db.commit()
         self.db.refresh(task)
@@ -72,16 +85,25 @@ class TaskRepository:
         self.db.delete(task)
         self.db.commit()
 
-    def count_by_status(self) -> dict[TaskStatus, int]:
+    def count_by_status(self, workspace_id: int | None = None) -> dict[TaskStatus, int]:
         counts = {item: 0 for item in TaskStatus}
-        rows = self.db.execute(select(Task.status, func.count(Task.id)).group_by(Task.status)).all()
-        for task_status, total in rows:
+        query = select(Task.status, func.count(Task.id)).group_by(Task.status)
+        if workspace_id is not None:
+            query = query.where(Task.workspace_id == workspace_id)
+        for task_status, total in self.db.execute(query).all():
             counts[task_status] = total
         return counts
 
-    def count_by_priority(self, only_open: bool = False) -> dict[TaskPriority, int]:
+    def count_by_priority(
+        self,
+        *,
+        workspace_id: int | None = None,
+        only_open: bool = False,
+    ) -> dict[TaskPriority, int]:
         counts = {item: 0 for item in TaskPriority}
         query = select(Task.priority, func.count(Task.id)).group_by(Task.priority)
+        if workspace_id is not None:
+            query = query.where(Task.workspace_id == workspace_id)
         if only_open:
             query = query.where(Task.status.in_(ACTIVE_STATUSES))
         for task_priority, total in self.db.execute(query).all():
