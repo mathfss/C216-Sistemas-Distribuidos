@@ -15,7 +15,7 @@ function FilterChevron() {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="pointer-events-none absolute top-1/2 right-2 h-3 w-3 -translate-y-1/2 text-zinc-500"
+      className="tf-select-fallback-chevron pointer-events-none absolute top-1/2 right-2 h-3 w-3 -translate-y-1/2 text-zinc-500"
     >
       <path d="m3 4.5 3 3 3-3" />
     </svg>
@@ -23,7 +23,7 @@ function FilterChevron() {
 }
 
 const FILTER_SELECT =
-  "h-8 appearance-none rounded-lg border border-[#28293D] bg-[#141521] pr-7 pl-2.5 text-xs font-medium text-zinc-300 transition-colors hover:border-[#3A3C58] hover:text-zinc-100 focus:border-[#7C6AF7]/70 focus:ring-2 focus:ring-[#7C6AF7]/20 focus:outline-none";
+  "tf-select h-8 appearance-none rounded-lg border border-[#28293D] bg-[#141521] pr-7 pl-2.5 text-xs font-medium text-zinc-300 transition-colors hover:border-[#3A3C58] hover:text-zinc-100 focus:border-[#7C6AF7]/70 focus:ring-2 focus:ring-[#7C6AF7]/20 focus:outline-none";
 
 export function TaskFilters({ filters, onChange, onClear, searchInputRef }) {
   const hasActiveFilters = Boolean(

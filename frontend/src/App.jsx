@@ -339,216 +339,218 @@ function WorkspaceApp({
             </div>
           )}
 
-          {activePage === "projects" ? (
-            <ProjectsView
-              tasks={tasks}
-              summary={summary}
-              loading={loading}
-              loadError={loadError}
-              onNewTask={handleOpenCreate}
-              onOpenProject={(category) => {
-                setFilters({ ...EMPTY_FILTERS, category });
-                setActivePage("tasks");
-              }}
-            />
-          ) : activePage === "tasks" ? (
-            <TaskListView
-              tasks={tasks}
-              summary={summary}
-              loading={loading}
-              loadError={loadError}
-              hasActiveFilters={hasActiveFilters}
-              onNewTask={handleOpenCreate}
-              onEdit={handleOpenEdit}
-              onDelete={setDeletingTask}
-              onStatusChange={handleStatusChange}
-              busyTaskId={busyTaskId}
-            />
-          ) : activePage === "board" ? (
-            <div className="mx-auto w-full max-w-[1440px] flex-1 space-y-4 p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs text-[#7C7C96]">
-                  Arraste os cards entre as colunas para atualizar o status no
-                  PostgreSQL.
-                </p>
-                <div className="flex items-center gap-1">
-                  {QUICK_BOARD_CATEGORIES.map(({ value, label }) => {
-                    const active = filters.category === value;
-                    return (
-                      <button
-                        key={label}
-                        type="button"
-                        onClick={() =>
-                          setFilters((current) => ({
-                            ...current,
-                            category: value,
-                          }))
-                        }
-                        className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                          active
-                            ? "border border-[#7C6AF7]/30 bg-[#7C6AF7]/18 text-[#C4BAFF]"
-                            : "text-[#7C7C96] hover:bg-white/[0.04] hover:text-zinc-200"
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {loading && (
-                <p className="py-8 text-center text-xs text-[#7C7C96]">
-                  Carregando tarefas...
-                </p>
-              )}
-
-              {loadError && (
-                <p
-                  role="alert"
-                  className="rounded-xl border border-rose-400/25 bg-rose-500/10 p-3 text-xs text-rose-300"
-                >
-                  {loadError}
-                </p>
-              )}
-
-              {!loading && !loadError && (
-                <TaskList
-                  tasks={tasks}
-                  hasActiveFilters={hasActiveFilters}
-                  onNewTask={handleOpenCreate}
-                  onEdit={handleOpenEdit}
-                  onDelete={setDeletingTask}
-                  onStatusChange={handleStatusChange}
-                  busyTaskId={busyTaskId}
-                />
-              )}
-            </div>
-          ) : (
-            <div className="mx-auto w-full max-w-[1440px] flex-1 space-y-4 p-4 sm:p-5">
-              <TaskSummary summary={summary} tasks={tasks} />
-
-              <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-                <div className="space-y-4 xl:col-span-9">
-                  <section
-                    aria-labelledby="tasks-heading"
-                    className="rounded-2xl border border-[#202030] bg-[#101018] p-4"
-                  >
-                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <h2
-                          id="tasks-heading"
-                          className="font-display text-sm font-semibold text-white"
-                        >
-                          Sprint Board — Fluxo de Tarefas
-                        </h2>
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2DD4A4]/25 bg-[#2DD4A4]/12 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#34E0AF]">
-                          <span
-                            aria-hidden="true"
-                            className="h-1.5 w-1.5 rounded-full bg-[#34E0AF]"
-                          />
-                          EM ANDAMENTO
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-1">
-                        {QUICK_BOARD_CATEGORIES.map(({ value, label }) => {
-                          const active = filters.category === value;
-                          return (
-                            <button
-                              key={label}
-                              type="button"
-                              onClick={() =>
-                                setFilters((current) => ({
-                                  ...current,
-                                  category: value,
-                                }))
-                              }
-                              className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                                active
-                                  ? "border border-[#7C6AF7]/30 bg-[#7C6AF7]/18 text-[#C4BAFF]"
-                                  : "text-[#7C7C96] hover:bg-white/[0.04] hover:text-zinc-200"
-                              }`}
-                            >
-                              {label}
-                            </button>
-                          );
-                        })}
+          <div key={activePage} className="tf-view-enter flex flex-1 flex-col">
+            {activePage === "projects" ? (
+              <ProjectsView
+                tasks={tasks}
+                summary={summary}
+                loading={loading}
+                loadError={loadError}
+                onNewTask={handleOpenCreate}
+                onOpenProject={(category) => {
+                  setFilters({ ...EMPTY_FILTERS, category });
+                  setActivePage("tasks");
+                }}
+              />
+            ) : activePage === "tasks" ? (
+              <TaskListView
+                tasks={tasks}
+                summary={summary}
+                loading={loading}
+                loadError={loadError}
+                hasActiveFilters={hasActiveFilters}
+                onNewTask={handleOpenCreate}
+                onEdit={handleOpenEdit}
+                onDelete={setDeletingTask}
+                onStatusChange={handleStatusChange}
+                busyTaskId={busyTaskId}
+              />
+            ) : activePage === "board" ? (
+              <div className="mx-auto w-full max-w-[1440px] flex-1 space-y-4 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-[#7C7C96]">
+                    Arraste os cards entre as colunas para atualizar o status no
+                    PostgreSQL.
+                  </p>
+                  <div className="flex items-center gap-1">
+                    {QUICK_BOARD_CATEGORIES.map(({ value, label }) => {
+                      const active = filters.category === value;
+                      return (
                         <button
+                          key={label}
                           type="button"
-                          onClick={() => setActivePage("tasks")}
-                          className="ml-1 rounded-md px-2 py-1 text-[11px] font-medium text-[#8B7CFF] transition-colors hover:bg-white/[0.04] hover:text-[#B4A8FF]"
+                          onClick={() =>
+                            setFilters((current) => ({
+                              ...current,
+                              category: value,
+                            }))
+                          }
+                          className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                            active
+                              ? "border border-[#7C6AF7]/30 bg-[#7C6AF7]/18 text-[#C4BAFF]"
+                              : "text-[#7C7C96] hover:bg-white/[0.04] hover:text-zinc-200"
+                          }`}
                         >
-                          Lista completa →
+                          {label}
                         </button>
-                      </div>
-                    </div>
-
-                    {loading && (
-                      <p className="py-6 text-center text-xs text-[#7C7C96]">
-                        Carregando tarefas...
-                      </p>
-                    )}
-
-                    {loadError && (
-                      <p
-                        role="alert"
-                        className="rounded-xl border border-rose-400/25 bg-rose-500/10 p-3 text-xs text-rose-300"
-                      >
-                        {loadError}
-                      </p>
-                    )}
-
-                    {!loading && !loadError && (
-                      <TaskList
-                        tasks={tasks}
-                        hasActiveFilters={hasActiveFilters}
-                        onNewTask={handleOpenCreate}
-                        onEdit={handleOpenEdit}
-                        onDelete={setDeletingTask}
-                        onStatusChange={handleStatusChange}
-                        busyTaskId={busyTaskId}
-                      />
-                    )}
-                  </section>
-
-                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                    <div className="lg:col-span-7">
-                      <CategoryProgressPanel
-                        tasks={tasks}
-                        summary={summary}
-                        activeCategory={filters.category}
-                        onSelectCategory={(nextCategory) =>
-                          setFilters((current) => ({
-                            ...current,
-                            category: nextCategory,
-                          }))
-                        }
-                      />
-                    </div>
-                    <div className="lg:col-span-5">
-                      <PriorityLoadPanel
-                        summary={summary}
-                        tasks={tasks}
-                        activePriority={filters.priority}
-                        onSelectPriority={(nextPriority) =>
-                          setFilters((current) => ({
-                            ...current,
-                            priority: nextPriority,
-                          }))
-                        }
-                      />
-                    </div>
+                      );
+                    })}
                   </div>
                 </div>
 
-                <div className="space-y-4 xl:col-span-3">
-                  <RecentActivityPanel tasks={tasks} />
-                  <FocusTimerPanel tasks={tasks} />
+                {loading && (
+                  <p className="py-8 text-center text-xs text-[#7C7C96]">
+                    Carregando tarefas...
+                  </p>
+                )}
+
+                {loadError && (
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-rose-400/25 bg-rose-500/10 p-3 text-xs text-rose-300"
+                  >
+                    {loadError}
+                  </p>
+                )}
+
+                {!loading && !loadError && (
+                  <TaskList
+                    tasks={tasks}
+                    hasActiveFilters={hasActiveFilters}
+                    onNewTask={handleOpenCreate}
+                    onEdit={handleOpenEdit}
+                    onDelete={setDeletingTask}
+                    onStatusChange={handleStatusChange}
+                    busyTaskId={busyTaskId}
+                  />
+                )}
+              </div>
+            ) : (
+              <div className="mx-auto w-full max-w-[1440px] flex-1 space-y-4 p-4 sm:p-5">
+                <TaskSummary summary={summary} tasks={tasks} />
+
+                <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+                  <div className="space-y-4 xl:col-span-9">
+                    <section
+                      aria-labelledby="tasks-heading"
+                      className="rounded-2xl border border-[#202030] bg-[#101018] p-4"
+                    >
+                      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <h2
+                            id="tasks-heading"
+                            className="font-display text-sm font-semibold text-white"
+                          >
+                            Sprint Board — Fluxo de Tarefas
+                          </h2>
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2DD4A4]/25 bg-[#2DD4A4]/12 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#34E0AF]">
+                            <span
+                              aria-hidden="true"
+                              className="h-1.5 w-1.5 rounded-full bg-[#34E0AF]"
+                            />
+                            EM ANDAMENTO
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-1">
+                          {QUICK_BOARD_CATEGORIES.map(({ value, label }) => {
+                            const active = filters.category === value;
+                            return (
+                              <button
+                                key={label}
+                                type="button"
+                                onClick={() =>
+                                  setFilters((current) => ({
+                                    ...current,
+                                    category: value,
+                                  }))
+                                }
+                                className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                                  active
+                                    ? "border border-[#7C6AF7]/30 bg-[#7C6AF7]/18 text-[#C4BAFF]"
+                                    : "text-[#7C7C96] hover:bg-white/[0.04] hover:text-zinc-200"
+                                }`}
+                              >
+                                {label}
+                              </button>
+                            );
+                          })}
+                          <button
+                            type="button"
+                            onClick={() => setActivePage("tasks")}
+                            className="ml-1 rounded-md px-2 py-1 text-[11px] font-medium text-[#8B7CFF] transition-colors hover:bg-white/[0.04] hover:text-[#B4A8FF]"
+                          >
+                            Lista completa →
+                          </button>
+                        </div>
+                      </div>
+
+                      {loading && (
+                        <p className="py-6 text-center text-xs text-[#7C7C96]">
+                          Carregando tarefas...
+                        </p>
+                      )}
+
+                      {loadError && (
+                        <p
+                          role="alert"
+                          className="rounded-xl border border-rose-400/25 bg-rose-500/10 p-3 text-xs text-rose-300"
+                        >
+                          {loadError}
+                        </p>
+                      )}
+
+                      {!loading && !loadError && (
+                        <TaskList
+                          tasks={tasks}
+                          hasActiveFilters={hasActiveFilters}
+                          onNewTask={handleOpenCreate}
+                          onEdit={handleOpenEdit}
+                          onDelete={setDeletingTask}
+                          onStatusChange={handleStatusChange}
+                          busyTaskId={busyTaskId}
+                        />
+                      )}
+                    </section>
+
+                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                      <div className="lg:col-span-7">
+                        <CategoryProgressPanel
+                          tasks={tasks}
+                          summary={summary}
+                          activeCategory={filters.category}
+                          onSelectCategory={(nextCategory) =>
+                            setFilters((current) => ({
+                              ...current,
+                              category: nextCategory,
+                            }))
+                          }
+                        />
+                      </div>
+                      <div className="lg:col-span-5">
+                        <PriorityLoadPanel
+                          summary={summary}
+                          tasks={tasks}
+                          activePriority={filters.priority}
+                          onSelectPriority={(nextPriority) =>
+                            setFilters((current) => ({
+                              ...current,
+                              priority: nextPriority,
+                            }))
+                          }
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4 xl:col-span-3">
+                    <RecentActivityPanel tasks={tasks} />
+                    <FocusTimerPanel tasks={tasks} />
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </main>
 

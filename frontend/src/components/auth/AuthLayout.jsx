@@ -21,12 +21,12 @@ export const AUTH_INPUT =
   "h-11 w-full rounded-lg border border-white/[0.08] bg-[#1E1E2D] px-3.5 text-sm text-zinc-100 placeholder:text-[#787896] transition-colors hover:border-white/[0.15] focus:border-[#7C6AF7] focus:bg-[#191926] focus:ring-2 focus:ring-[#7C6AF7]/25 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50";
 
 export const AUTH_PRIMARY_BTN_BASE =
-  "tf-btn-accent inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#5E4FD4] via-[#6E5CEB] to-[#7C6AF7] px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm shadow-[#7C6AF7]/25 transition-all hover:brightness-110 focus:ring-2 focus:ring-[#7C6AF7]/40 focus:outline-none disabled:cursor-not-allowed disabled:opacity-55";
+  "tf-btn-accent tf-interactive inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#5E4FD4] via-[#6E5CEB] to-[#7C6AF7] px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm shadow-[#7C6AF7]/25 transition-all hover:brightness-110 focus:ring-2 focus:ring-[#7C6AF7]/40 focus:outline-none disabled:cursor-not-allowed disabled:opacity-55";
 
 export const AUTH_PRIMARY_BTN = `w-full ${AUTH_PRIMARY_BTN_BASE}`;
 
 export const AUTH_SECONDARY_BTN_BASE =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/[0.1] bg-[#1A1A28] px-4 py-2.5 text-xs font-medium whitespace-nowrap text-zinc-200 transition-colors hover:border-white/[0.18] hover:bg-[#222234] focus:ring-2 focus:ring-[#7C6AF7]/30 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50";
+  "tf-interactive inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/[0.1] bg-[#1A1A28] px-4 py-2.5 text-xs font-medium whitespace-nowrap text-zinc-200 transition-colors hover:border-white/[0.18] hover:bg-[#222234] focus:ring-2 focus:ring-[#7C6AF7]/30 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50";
 
 export const AUTH_SECONDARY_BTN = `w-full ${AUTH_SECONDARY_BTN_BASE}`;
 
@@ -277,7 +277,7 @@ export function AuthLayout({
           </div>
 
           <div className="relative z-10 space-y-5">
-            <div className="space-y-1.5">
+            <div key={slideIndex} className="tf-slide-text space-y-1.5">
               <p className="font-display text-[30px] font-semibold leading-[1.25] tracking-tight text-white">
                 {currentSlide.line1}
               </p>
@@ -304,7 +304,7 @@ export function AuthLayout({
           </div>
         </aside>
 
-        <section className="tf-auth-form-panel relative flex flex-col justify-center rounded-[22px] border border-white/[0.07] bg-gradient-to-b from-[#131223] via-[#10101B] to-[#0C0C15] px-6 py-9 sm:px-14 sm:py-12">
+        <section className="tf-auth-form-panel tf-card-enter relative flex flex-col justify-center rounded-[22px] border border-white/[0.07] bg-gradient-to-b from-[#131223] via-[#10101B] to-[#0C0C15] px-6 py-9 sm:px-14 sm:py-12">
           <div className="hidden lg:absolute lg:top-5 lg:right-5 lg:block">
             <ThemeToggle />
           </div>

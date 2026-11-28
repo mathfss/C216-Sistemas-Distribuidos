@@ -376,7 +376,7 @@ export function Sidebar({
               onChange={(event) =>
                 onSelectWorkspace?.(Number(event.target.value))
               }
-              className="h-7 w-full rounded-md border border-white/[0.08] bg-white/[0.04] px-2 text-[11px] font-medium text-zinc-200 focus:border-[#7C6AF7]/70 focus:outline-none"
+              className="tf-select h-7 w-full rounded-md border border-white/[0.08] bg-white/[0.04] px-2 text-[11px] font-medium text-zinc-200 focus:border-[#7C6AF7]/70 focus:outline-none"
             >
               {workspaces.map((ws) => (
                 <option key={ws.id} value={ws.id} className="bg-[#12131C]">

@@ -20,6 +20,7 @@ import {
 } from "../styles/ui";
 import { DESCRIPTION_MAX_LENGTH, validateTask } from "../validation";
 import { CategoryIcon, getCategoryTheme } from "./CategoryBadge";
+import { DatePicker } from "./DatePicker";
 import { PriorityIcon } from "./PriorityBadge";
 import { TaskFlowLogo } from "./TaskFlowLogo";
 
@@ -59,7 +60,7 @@ function SelectChevron() {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="pointer-events-none absolute top-1/2 right-2 h-3 w-3 -translate-y-1/2 text-zinc-500"
+      className="tf-select-fallback-chevron pointer-events-none absolute top-1/2 right-2 h-3 w-3 -translate-y-1/2 text-zinc-500"
     >
       <path d="m3 4.5 3 3 3-3" />
     </svg>
@@ -357,41 +358,29 @@ export function TaskModal({
                   <SelectChevron />
                 </div>
 
-                <div className="flex items-center gap-1">
+                <div className="min-w-[148px]">
                   <label htmlFor="task-due-date" className="sr-only">
                     Data limite
                   </label>
-                  <input
+                  <DatePicker
                     id="task-due-date"
-                    type="date"
                     value={dueDate}
-                    onChange={(event) => {
-                      setDueDate(event.target.value);
+                    onChange={(nextDate) => {
+                      setDueDate(nextDate);
                       setSubmitError("");
                     }}
                     disabled={isSubmitting}
-                    aria-invalid={errors.due_date ? "true" : "false"}
-                    aria-describedby={
+                    placeholder={
+                      priority === "urgent" ? "Prazo obrigatório" : "Prazo"
+                    }
+                    invalid={
+                      Boolean(errors.due_date) ||
+                      (priority === "urgent" && !dueDate)
+                    }
+                    describedBy={
                       errors.due_date ? "task-due-date-error" : undefined
                     }
-                    className={`${UI_CHIP_INPUT} ${
-                      priority === "urgent" && !dueDate
-                        ? "border-rose-400/40"
-                        : ""
-                    }`}
                   />
-                  {dueDate && (
-                    <button
-                      type="button"
-                      onClick={() => setDueDate("")}
-                      disabled={isSubmitting}
-                      aria-label="Limpar data limite"
-                      title="Limpar data"
-                      className="flex h-8 w-7 items-center justify-center rounded-md border border-[#2B2C42] bg-[#1D1E2C] text-xs text-zinc-400 transition-colors hover:text-rose-300 disabled:opacity-50"
-                    >
-                      ×
-                    </button>
-                  )}
                 </div>
 
                 <div className="relative">
@@ -535,7 +524,7 @@ export function TaskModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="task-modal-title"
-        className="flex h-full w-full max-w-4xl flex-col border-l border-[#292A3D] bg-[#14151F] text-zinc-100 shadow-2xl"
+        className="tf-drawer-in flex h-full w-full max-w-4xl flex-col border-l border-[#292A3D] bg-[#14151F] text-zinc-100 shadow-2xl"
       >
         <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#242536] px-5">
           <div className="flex items-center gap-2 text-xs">
@@ -809,7 +798,7 @@ export function TaskModal({
                       setSubmitError("");
                     }}
                     disabled={isSubmitting}
-                    className={`${UI_INPUT} appearance-none pr-7`}
+                    className={`${UI_INPUT} tf-select appearance-none pr-7`}
                   >
                     {TASK_STATUSES.map(({ value, label }) => (
                       <option key={value} value={value}>
@@ -834,7 +823,7 @@ export function TaskModal({
                       setSubmitError("");
                     }}
                     disabled={isSubmitting}
-                    className={`${UI_INPUT} appearance-none pr-7`}
+                    className={`${UI_INPUT} tf-select appearance-none pr-7`}
                   >
                     {TASK_PRIORITIES.map(({ value, label }) => (
                       <option key={value} value={value}>
@@ -859,7 +848,7 @@ export function TaskModal({
                       setSubmitError("");
                     }}
                     disabled={isSubmitting}
-                    className={`${UI_INPUT} appearance-none pr-7`}
+                    className={`${UI_INPUT} tf-select appearance-none pr-7`}
                   >
                     {TASK_CATEGORIES.map(({ value, label }) => (
                       <option key={value} value={value}>
@@ -875,20 +864,20 @@ export function TaskModal({
                 <label htmlFor="task-due-date" className={UI_LABEL}>
                   Data limite{priority === "urgent" ? " *" : ""}
                 </label>
-                <input
+                <DatePicker
                   id="task-due-date"
-                  type="date"
                   value={dueDate}
-                  onChange={(event) => {
-                    setDueDate(event.target.value);
+                  onChange={(nextDate) => {
+                    setDueDate(nextDate);
                     setSubmitError("");
                   }}
                   disabled={isSubmitting}
-                  aria-invalid={errors.due_date ? "true" : "false"}
-                  aria-describedby={
+                  placeholder="Selecionar data"
+                  invalid={Boolean(errors.due_date)}
+                  describedBy={
                     errors.due_date ? "task-due-date-error" : undefined
                   }
-                  className={UI_INPUT}
+                  align="right"
                 />
                 {errors.due_date && (
                   <p

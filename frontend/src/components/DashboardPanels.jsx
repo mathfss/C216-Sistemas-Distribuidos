@@ -95,7 +95,8 @@ export function CategoryProgressPanel({
   return (
     <section
       aria-label="Progresso por categoria"
-      className="rounded-2xl border border-[#202030] bg-[#101018] p-4"
+      style={{ "--stagger": 1 }}
+      className="tf-card-enter rounded-2xl border border-[#202030] bg-[#101018] p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -205,7 +206,8 @@ export function PriorityLoadPanel({
   return (
     <section
       aria-label="Carga por prioridade"
-      className="rounded-2xl border border-[#202030] bg-[#101018] p-4"
+      style={{ "--stagger": 2 }}
+      className="tf-card-enter rounded-2xl border border-[#202030] bg-[#101018] p-4"
     >
       <div className="flex items-center justify-between">
         <h2 className="font-display text-sm font-semibold text-white">
@@ -274,7 +276,8 @@ export function RecentActivityPanel({ tasks }) {
   return (
     <section
       aria-label="Atividade recente"
-      className="rounded-2xl border border-[#202030] bg-[#101018] p-4"
+      style={{ "--stagger": 2 }}
+      className="tf-card-enter rounded-2xl border border-[#202030] bg-[#101018] p-4"
     >
       <div className="flex items-center justify-between">
         <h2 className="font-display text-sm font-semibold text-white">
@@ -348,10 +351,17 @@ export function FocusTimerPanel({ tasks }) {
     <section
       data-theme-surface="dark"
       aria-label="Cronômetro de foco"
-      className="relative overflow-hidden rounded-2xl border border-[#3B3380]/60 bg-gradient-to-b from-[#11111F] via-[#211E4F] to-[#6355D8] p-5 text-center"
+      style={{ "--stagger": 3 }}
+      className="tf-card-enter relative overflow-hidden rounded-2xl border border-[#3B3380]/60 bg-gradient-to-b from-[#11111F] via-[#211E4F] to-[#6355D8] p-5 text-center"
     >
-      <p className="text-xs font-medium tracking-wide text-zinc-200/90">
-        Foco do Sprint
+      <p className="inline-flex items-center justify-center gap-1.5 text-xs font-medium tracking-wide text-zinc-200/90">
+        {running && (
+          <span
+            aria-hidden="true"
+            className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#34E0AF]"
+          />
+        )}
+        <span>Foco do Sprint</span>
       </p>
       <p className="mt-2 font-mono text-[30px] leading-none font-bold tracking-tight tabular-nums text-white">
         {formatClock(seconds)}

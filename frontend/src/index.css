@@ -52,6 +52,7 @@
   color-scheme: light dark;
   accent-color: var(--tf-accent);
   scrollbar-color: var(--tf-scrollbar-thumb) var(--tf-scrollbar-track);
+  interpolate-size: allow-keywords;
 }
 
 /* Fallback para navegadores sem suporte a light-dark() */
@@ -682,5 +683,300 @@ body {
     & [data-theme-surface="dark"] .border-white\/\[0\.12\] {
       border-color: rgb(255 255 255 / 0.16);
     }
+  }
+}
+
+/* ============================================================================
+   Selects customizaveis e animados (appearance: base-select + fallback nativo)
+   ============================================================================ */
+.tf-select {
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+@supports (appearance: base-select) {
+  .tf-select,
+  .tf-select::picker(select) {
+    appearance: base-select;
+  }
+
+  /* Oculta setas SVG de fallback quando o navegador renderiza ::picker-icon nativo */
+  .tf-select + .tf-select-fallback-chevron {
+    display: none;
+  }
+
+  .tf-select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    padding-right: 0.65rem;
+  }
+
+  .tf-select::picker-icon {
+    color: var(--tf-text-3);
+    font-size: 0.72em;
+    margin-left: auto;
+    transition:
+      transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 180ms ease;
+  }
+
+  .tf-select:hover::picker-icon,
+  .tf-select:open::picker-icon {
+    color: var(--tf-text-1);
+  }
+
+  .tf-select:open::picker-icon {
+    transform: rotate(180deg);
+  }
+
+  .tf-select:open {
+    border-color: var(--tf-accent);
+    box-shadow: 0 0 0 2px rgb(124 106 247 / 0.22);
+  }
+
+  .tf-select::picker(select) {
+    background: var(--tf-surface);
+    color: var(--tf-text-1);
+    border: 1px solid var(--tf-border-strong);
+    border-radius: 12px;
+    padding: 5px;
+    margin-top: 6px;
+    min-width: anchor-size(width);
+    box-shadow: 0 18px 40px -10px rgb(0 0 0 / 0.42);
+    opacity: 0;
+    transform: translateY(-5px) scale(0.98);
+    transition:
+      display 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      overlay 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-behavior: allow-discrete;
+  }
+
+  .tf-select:open::picker(select) {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    .tf-select:open::picker(select) {
+      opacity: 0;
+      transform: translateY(-5px) scale(0.98);
+    }
+  }
+
+  .tf-select option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.42rem 0.65rem;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--tf-text-2);
+    cursor: pointer;
+    transition:
+      background-color 140ms ease,
+      color 140ms ease;
+  }
+
+  .tf-select option:hover,
+  .tf-select option:focus-visible {
+    background-color: rgb(124 106 247 / 0.13);
+    color: var(--tf-text-1);
+  }
+
+  .tf-select option:checked {
+    font-weight: 600;
+    background-color: rgb(124 106 247 / 0.18);
+    color: var(--tf-text-1);
+  }
+
+  .tf-select option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: var(--tf-accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+}
+
+/* ============================================================================
+   Animacoes compositor-friendly (opt-in com prefers-reduced-motion: no-preference)
+   ============================================================================ */
+@keyframes tf-view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tf-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tf-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tf-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tf-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tf-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes tf-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tf-bar-grow {
+  from {
+    transform: scaleY(0.08);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes tf-slide-text {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tf-view-enter {
+    animation: tf-view-enter 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .tf-card-enter {
+    animation: tf-card-enter 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--stagger, 0) * 45ms);
+  }
+
+  .tf-pop-in {
+    animation: tf-pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .tf-fade-in {
+    animation: tf-fade-in 180ms ease-out both;
+  }
+
+  .tf-modal-in {
+    animation: tf-modal-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .tf-drawer-in {
+    animation: tf-drawer-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .tf-toast-in {
+    animation: tf-toast-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .tf-bar-grow {
+    transform-origin: bottom;
+    animation: tf-bar-grow 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--bar-index, 0) * 45ms);
+  }
+
+  .tf-slide-text {
+    animation: tf-slide-text 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .tf-interactive {
+    transition:
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 200ms ease,
+      border-color 180ms ease,
+      background-color 180ms ease,
+      color 180ms ease;
+  }
+
+  .tf-interactive:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .tf-card-lift {
+    transition:
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 220ms ease,
+      border-color 180ms ease,
+      background-color 180ms ease;
+  }
+
+  .tf-card-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px -12px rgb(0 0 0 / 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-select::picker(select),
+  .tf-select::picker-icon {
+    transition: none;
   }
 }

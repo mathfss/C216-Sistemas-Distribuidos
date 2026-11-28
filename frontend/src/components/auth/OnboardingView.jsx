@@ -249,7 +249,7 @@ export function OnboardingView({ user, onComplete, onLogout }) {
               id="onboarding-project-category"
               value={projectCategory}
               onChange={(event) => setProjectCategory(event.target.value)}
-              className={AUTH_INPUT}
+              className={`${AUTH_INPUT} tf-select`}
             >
               {TASK_CATEGORIES.map(({ value, label }) => (
                 <option key={value} value={value}>

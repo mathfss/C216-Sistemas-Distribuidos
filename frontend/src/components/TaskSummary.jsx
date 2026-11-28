@@ -34,10 +34,10 @@ function MiniBarChart({ bars, mutedClass, highlightClass, labels }) {
           <span
             key={labels[index]}
             title={`${labels[index]}: ${value}`}
-            className={`flex-1 rounded-[3px] transition-all duration-300 ${
+            className={`tf-bar-grow flex-1 rounded-[3px] transition-all duration-300 ${
               isLast ? highlightClass : mutedClass
             }`}
-            style={{ height: `${heightPct}%` }}
+            style={{ height: `${heightPct}%`, "--bar-index": index }}
           />
         );
       })}
@@ -108,7 +108,10 @@ export function TaskSummary({ summary, tasks = [] }) {
       aria-label="Resumo das tarefas"
       className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4"
     >
-      <div className="rounded-2xl border border-[#202030] bg-[#101018] p-4 transition-colors hover:border-[#2e2e44]">
+      <div
+        style={{ "--stagger": 0 }}
+        className="tf-card-enter tf-card-lift rounded-2xl border border-[#202030] bg-[#101018] p-4 hover:border-[#2e2e44]"
+      >
         <div className="flex items-center justify-between">
           <KpiIcon className="border-[#7C6AF7]/25 bg-[#7C6AF7]/12 text-[#9B8CFF]">
             <rect x="2.5" y="2.5" width="11" height="11" rx="2" />
@@ -130,7 +133,10 @@ export function TaskSummary({ summary, tasks = [] }) {
         />
       </div>
 
-      <div className="rounded-2xl border border-[#202030] bg-[#101018] p-4 transition-colors hover:border-[#2e2e44]">
+      <div
+        style={{ "--stagger": 1 }}
+        className="tf-card-enter tf-card-lift rounded-2xl border border-[#202030] bg-[#101018] p-4 hover:border-[#2e2e44]"
+      >
         <div className="flex items-center justify-between">
           <KpiIcon className="border-[#2DD4A4]/25 bg-[#2DD4A4]/12 text-[#34E0AF]">
             <circle cx="8" cy="8" r="5.5" />
@@ -152,7 +158,10 @@ export function TaskSummary({ summary, tasks = [] }) {
         />
       </div>
 
-      <div className="rounded-2xl border border-[#202030] bg-[#101018] p-4 transition-colors hover:border-[#2e2e44]">
+      <div
+        style={{ "--stagger": 2 }}
+        className="tf-card-enter tf-card-lift rounded-2xl border border-[#202030] bg-[#101018] p-4 hover:border-[#2e2e44]"
+      >
         <div className="flex items-center justify-between">
           <KpiIcon className="border-amber-400/25 bg-amber-500/12 text-amber-300">
             <circle cx="8" cy="8" r="5.5" />
@@ -174,7 +183,10 @@ export function TaskSummary({ summary, tasks = [] }) {
         />
       </div>
 
-      <div className="rounded-2xl border border-[#202030] bg-[#101018] p-4 transition-colors hover:border-[#2e2e44]">
+      <div
+        style={{ "--stagger": 3 }}
+        className="tf-card-enter tf-card-lift rounded-2xl border border-[#202030] bg-[#101018] p-4 hover:border-[#2e2e44]"
+      >
         <div className="flex items-center justify-between">
           <KpiIcon className="border-pink-400/25 bg-pink-500/12 text-pink-300">
             <circle cx="8" cy="8" r="5.5" />

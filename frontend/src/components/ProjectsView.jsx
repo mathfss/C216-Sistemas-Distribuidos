@@ -196,7 +196,7 @@ export function ProjectsView({
             aria-label="Filtrar projetos"
             value={scopeFilter}
             onChange={(event) => setScopeFilter(event.target.value)}
-            className="rounded-lg border border-[#242436] bg-[#12121C] px-3 py-1.5 text-xs text-zinc-200 focus:border-[#7C6AF7]/60 focus:outline-none"
+            className="tf-select h-8 rounded-lg border border-[#242436] bg-[#12121C] px-3 text-xs font-medium text-zinc-200 focus:border-[#7C6AF7]/60 focus:outline-none"
           >
             <option value="all">Todas as frentes</option>
             <option value="urgent">Com urgentes</option>
@@ -375,10 +375,11 @@ export function ProjectsView({
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {items.map((project) => (
+                    {items.map((project, idx) => (
                       <article
                         key={project.key}
-                        className="group rounded-xl border border-[#202030] bg-[#101018] p-4 transition-colors hover:border-[#34344E] hover:bg-[#13131E]"
+                        style={{ "--stagger": idx }}
+                        className="tf-card-enter tf-card-lift group rounded-xl border border-[#202030] bg-[#101018] p-4 hover:border-[#34344E] hover:bg-[#13131E]"
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-1.5">
