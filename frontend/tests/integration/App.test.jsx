@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../../src/App";
@@ -147,6 +147,147 @@ describe("App Integration", () => {
       expect(screen.getByRole("alert")).toHaveTextContent(
         "Não foi possível conectar à API.",
       );
+    });
+  });
+
+  it("cria uma nova tarefa pelo modal e recarrega a lista", async () => {
+    const user = userEvent.setup();
+    const tasksState = [...MOCK_TASKS];
+    const fetchMock = vi.fn((url, options) => {
+      const target = String(url);
+      if (target.includes("/tasks/summary")) {
+        return Promise.resolve(
+          jsonResponse({ ...MOCK_SUMMARY, total: tasksState.length }),
+        );
+      }
+      if (options?.method === "POST") {
+        const body = JSON.parse(options.body);
+        const created = { id: 3, status: "pending", ...body };
+        tasksState.unshift(created);
+        return Promise.resolve(jsonResponse(created, 201));
+      }
+      return Promise.resolve(jsonResponse([...tasksState]));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<App />);
+    await screen.findByText("Configurar pool de conexões");
+
+    await user.click(screen.getByRole("button", { name: "+ Nova tarefa" }));
+    const dialog = screen.getByRole("dialog");
+    await user.type(
+      within(dialog).getByLabelText("Título"),
+      "Criar testes E2E",
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "Criar tarefa" }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Criar testes E2E")).toBeInTheDocument();
+    });
+  });
+
+  it("edita uma tarefa existente pelo modal", async () => {
+    const user = userEvent.setup();
+    const tasksState = [...MOCK_TASKS];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url, options) => {
+        const target = String(url);
+        if (target.includes("/tasks/summary")) {
+          return Promise.resolve(jsonResponse(MOCK_SUMMARY));
+        }
+        if (options?.method === "PUT") {
+          const body = JSON.parse(options.body);
+          tasksState[1] = { ...tasksState[1], ...body };
+          return Promise.resolve(jsonResponse(tasksState[1]));
+        }
+        return Promise.resolve(jsonResponse([...tasksState]));
+      }),
+    );
+
+    render(<App />);
+    await screen.findByText("Criar tela de filtros");
+
+    const editButtons = screen.getAllByRole("button", { name: "Editar" });
+    await user.click(editButtons[1]);
+
+    const dialog = screen.getByRole("dialog");
+    const titleInput = within(dialog).getByLabelText("Título");
+    await user.clear(titleInput);
+    await user.type(titleInput, "Tela de filtros revisada");
+    await user.click(
+      within(dialog).getByRole("button", { name: "Salvar alterações" }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Tela de filtros revisada")).toBeInTheDocument();
+    });
+  });
+
+  it("altera o status da tarefa com o botão rápido", async () => {
+    const user = userEvent.setup();
+    const tasksState = [...MOCK_TASKS];
+    const fetchMock = vi.fn((url, options) => {
+      const target = String(url);
+      if (target.includes("/tasks/summary")) {
+        return Promise.resolve(jsonResponse(MOCK_SUMMARY));
+      }
+      if (options?.method === "PATCH") {
+        tasksState[0] = { ...tasksState[0], status: "done" };
+        return Promise.resolve(jsonResponse(tasksState[0]));
+      }
+      return Promise.resolve(jsonResponse([...tasksState]));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<App />);
+    await screen.findByText("Configurar pool de conexões");
+
+    await user.click(screen.getByRole("button", { name: "Concluir" }));
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining("/tasks/1/status"),
+        expect.objectContaining({ method: "PATCH" }),
+      );
+    });
+  });
+
+  it("exclui uma tarefa após confirmação no modal", async () => {
+    const user = userEvent.setup();
+    let tasksState = [...MOCK_TASKS];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url, options) => {
+        const target = String(url);
+        if (target.includes("/tasks/summary")) {
+          return Promise.resolve(jsonResponse(MOCK_SUMMARY));
+        }
+        if (options?.method === "DELETE") {
+          tasksState = tasksState.filter((item) => item.id !== 2);
+          return Promise.resolve({ ok: true, status: 204, json: vi.fn() });
+        }
+        return Promise.resolve(jsonResponse([...tasksState]));
+      }),
+    );
+
+    render(<App />);
+    await screen.findByText("Criar tela de filtros");
+
+    const deleteButtons = screen.getAllByRole("button", { name: "Excluir" });
+    await user.click(deleteButtons[1]);
+
+    const dialog = screen.getByRole("dialog");
+    await user.click(
+      within(dialog).getByRole("button", { name: "Confirmar exclusão" }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.queryByText("Criar tela de filtros"),
+      ).not.toBeInTheDocument();
     });
   });
 });
