@@ -16,7 +16,9 @@ async function signUpAndOnboard(page) {
   await page.getByLabel("Nome completo").fill(`Equipe E2E ${id}`);
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha", { exact: true }).fill("TaskFlow2026");
-  await page.getByLabel("Confirmação de senha").fill("TaskFlow2026");
+  await page
+    .getByLabel("Confirmação de senha", { exact: true })
+    .fill("TaskFlow2026");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Criar conta" }).click();
 
