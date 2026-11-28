@@ -64,17 +64,17 @@ export function TaskModal({ task = null, onSubmit, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="task-modal-title"
-        className="w-full max-w-lg rounded-lg bg-white p-6 shadow-xl"
+        className="w-full max-w-lg rounded-lg border border-white/[0.1] bg-[#141518] p-5 text-zinc-100"
       >
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex items-center justify-between border-b border-white/[0.06] pb-3">
           <h2
             id="task-modal-title"
-            className="text-xl font-semibold text-slate-900"
+            className="text-base font-semibold text-zinc-100"
           >
             {isEditing ? "Editar tarefa" : "Nova tarefa"}
           </h2>
@@ -83,17 +83,17 @@ export function TaskModal({ task = null, onSubmit, onClose }) {
             onClick={onClose}
             disabled={isSubmitting}
             aria-label="Fechar"
-            className="rounded px-2 py-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
+            className="rounded-md px-2 py-1 text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100 disabled:opacity-50"
           >
             ×
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
           {submitError && (
             <p
               role="alert"
-              className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+              className="rounded-md border border-red-400/25 bg-red-500/10 p-3 text-xs text-red-300"
             >
               {submitError}
             </p>
@@ -102,7 +102,7 @@ export function TaskModal({ task = null, onSubmit, onClose }) {
           <div className="space-y-1">
             <label
               htmlFor="task-title"
-              className="block text-sm font-medium text-slate-700"
+              className="block text-xs font-medium text-zinc-300"
             >
               Título
             </label>
@@ -117,13 +117,13 @@ export function TaskModal({ task = null, onSubmit, onClose }) {
               disabled={isSubmitting}
               aria-invalid={errors.title ? "true" : "false"}
               aria-describedby={errors.title ? "task-title-error" : undefined}
-              className="w-full rounded border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
+              className="w-full rounded-md border border-white/[0.08] bg-[#0f1012] px-3 py-2 text-[13px] text-zinc-100 focus:border-white/20 focus:outline-none disabled:opacity-50"
             />
             {errors.title && (
               <p
                 id="task-title-error"
                 role="alert"
-                className="text-xs text-red-700"
+                className="text-xs text-red-400"
               >
                 {errors.title}
               </p>
@@ -133,7 +133,7 @@ export function TaskModal({ task = null, onSubmit, onClose }) {
           <div className="space-y-1">
             <label
               htmlFor="task-description"
-              className="block text-sm font-medium text-slate-700"
+              className="block text-xs font-medium text-zinc-300"
             >
               Descrição
             </label>
@@ -150,13 +150,13 @@ export function TaskModal({ task = null, onSubmit, onClose }) {
               aria-describedby={
                 errors.description ? "task-description-error" : undefined
               }
-              className="w-full rounded border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
+              className="w-full rounded-md border border-white/[0.08] bg-[#0f1012] px-3 py-2 text-[13px] text-zinc-100 focus:border-white/20 focus:outline-none disabled:opacity-50"
             />
             {errors.description && (
               <p
                 id="task-description-error"
                 role="alert"
-                className="text-xs text-red-700"
+                className="text-xs text-red-400"
               >
                 {errors.description}
               </p>
@@ -167,7 +167,7 @@ export function TaskModal({ task = null, onSubmit, onClose }) {
             <div className="space-y-1">
               <label
                 htmlFor="task-category"
-                className="block text-sm font-medium text-slate-700"
+                className="block text-xs font-medium text-zinc-300"
               >
                 Categoria
               </label>
@@ -179,7 +179,7 @@ export function TaskModal({ task = null, onSubmit, onClose }) {
                   setSubmitError("");
                 }}
                 disabled={isSubmitting}
-                className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-100"
+                className="w-full rounded-md border border-white/[0.08] bg-[#0f1012] px-3 py-2 text-[13px] text-zinc-100 focus:border-white/20 focus:outline-none disabled:opacity-50"
               >
                 {TASK_CATEGORIES.map(({ value, label }) => (
                   <option key={value} value={value}>
@@ -192,7 +192,7 @@ export function TaskModal({ task = null, onSubmit, onClose }) {
             <div className="space-y-1">
               <label
                 htmlFor="task-priority"
-                className="block text-sm font-medium text-slate-700"
+                className="block text-xs font-medium text-zinc-300"
               >
                 Prioridade
               </label>
@@ -204,7 +204,7 @@ export function TaskModal({ task = null, onSubmit, onClose }) {
                   setSubmitError("");
                 }}
                 disabled={isSubmitting}
-                className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-100"
+                className="w-full rounded-md border border-white/[0.08] bg-[#0f1012] px-3 py-2 text-[13px] text-zinc-100 focus:border-white/20 focus:outline-none disabled:opacity-50"
               >
                 {TASK_PRIORITIES.map(({ value, label }) => (
                   <option key={value} value={value}>
@@ -219,7 +219,7 @@ export function TaskModal({ task = null, onSubmit, onClose }) {
             <div className="space-y-1">
               <label
                 htmlFor="task-status"
-                className="block text-sm font-medium text-slate-700"
+                className="block text-xs font-medium text-zinc-300"
               >
                 Status
               </label>
@@ -231,7 +231,7 @@ export function TaskModal({ task = null, onSubmit, onClose }) {
                   setSubmitError("");
                 }}
                 disabled={isSubmitting}
-                className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-100"
+                className="w-full rounded-md border border-white/[0.08] bg-[#0f1012] px-3 py-2 text-[13px] text-zinc-100 focus:border-white/20 focus:outline-none disabled:opacity-50"
               >
                 {TASK_STATUSES.map(({ value, label }) => (
                   <option key={value} value={value}>
@@ -246,7 +246,7 @@ export function TaskModal({ task = null, onSubmit, onClose }) {
             <div className="space-y-1">
               <label
                 htmlFor="task-due-date"
-                className="block text-sm font-medium text-slate-700"
+                className="block text-xs font-medium text-zinc-300"
               >
                 Data limite{priority === "urgent" ? " *" : ""}
               </label>
@@ -263,13 +263,13 @@ export function TaskModal({ task = null, onSubmit, onClose }) {
                 aria-describedby={
                   errors.due_date ? "task-due-date-error" : undefined
                 }
-                className="w-full rounded border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
+                className="w-full rounded-md border border-white/[0.08] bg-[#0f1012] px-3 py-2 text-[13px] text-zinc-100 focus:border-white/20 focus:outline-none disabled:opacity-50"
               />
               {errors.due_date && (
                 <p
                   id="task-due-date-error"
                   role="alert"
-                  className="text-xs text-red-700"
+                  className="text-xs text-red-400"
                 >
                   {errors.due_date}
                 </p>
@@ -279,7 +279,7 @@ export function TaskModal({ task = null, onSubmit, onClose }) {
             <div className="space-y-1">
               <label
                 htmlFor="task-hours"
-                className="block text-sm font-medium text-slate-700"
+                className="block text-xs font-medium text-zinc-300"
               >
                 Horas estimadas
               </label>
@@ -298,13 +298,13 @@ export function TaskModal({ task = null, onSubmit, onClose }) {
                 aria-describedby={
                   errors.estimated_hours ? "task-hours-error" : undefined
                 }
-                className="w-full rounded border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
+                className="w-full rounded-md border border-white/[0.08] bg-[#0f1012] px-3 py-2 text-[13px] text-zinc-100 focus:border-white/20 focus:outline-none disabled:opacity-50"
               />
               {errors.estimated_hours && (
                 <p
                   id="task-hours-error"
                   role="alert"
-                  className="text-xs text-red-700"
+                  className="text-xs text-red-400"
                 >
                   {errors.estimated_hours}
                 </p>
@@ -312,19 +312,19 @@ export function TaskModal({ task = null, onSubmit, onClose }) {
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2 border-t border-white/[0.06] pt-3">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="rounded border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              className="rounded-md border border-white/[0.08] bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-zinc-100 disabled:opacity-50"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-md bg-zinc-100 px-3.5 py-1.5 text-xs font-medium text-zinc-950 hover:bg-white disabled:opacity-50"
             >
               {isSubmitting
                 ? "Salvando..."

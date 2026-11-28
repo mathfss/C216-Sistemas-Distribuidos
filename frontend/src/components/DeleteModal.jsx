@@ -28,41 +28,41 @@ export function DeleteModal({ task, onConfirm, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="delete-modal-title"
-        className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-lg border border-white/[0.1] bg-[#141518] p-5 text-zinc-100"
       >
         <h2
           id="delete-modal-title"
-          className="text-lg font-semibold text-slate-900"
+          className="text-base font-semibold text-zinc-100"
         >
           Excluir tarefa
         </h2>
 
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-[13px] text-zinc-400">
           Tem certeza que deseja excluir a tarefa{" "}
-          <span className="font-semibold text-slate-900">{task.title}</span>?
-          Essa ação não pode ser desfeita.
+          <span className="font-medium text-zinc-100">{task.title}</span>? Essa
+          ação não pode ser desfeita.
         </p>
 
         {error && (
           <p
             role="alert"
-            className="mt-3 rounded border border-red-200 bg-red-50 p-2 text-sm text-red-700"
+            className="mt-3 rounded-md border border-red-400/25 bg-red-500/10 p-2.5 text-xs text-red-300"
           >
             {error}
           </p>
         )}
 
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="mt-5 flex justify-end gap-2 border-t border-white/[0.06] pt-3">
           <button
             type="button"
             onClick={onClose}
             disabled={isDeleting}
-            className="rounded border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="rounded-md border border-white/[0.08] bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-zinc-100 disabled:opacity-50"
           >
             Cancelar
           </button>
@@ -70,7 +70,7 @@ export function DeleteModal({ task, onConfirm, onClose }) {
             type="button"
             onClick={handleConfirm}
             disabled={isDeleting}
-            className="rounded bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+            className="rounded-md bg-red-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-red-500 disabled:opacity-50"
           >
             {isDeleting ? "Excluindo..." : "Confirmar exclusão"}
           </button>

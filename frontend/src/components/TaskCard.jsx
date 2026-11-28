@@ -41,40 +41,42 @@ export function TaskCard({
   const quickAction = getQuickStatusAction(task.status);
 
   return (
-    <li className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+    <li className="rounded-lg border border-white/[0.07] bg-[#141518] p-4 transition-colors hover:border-white/[0.12]">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span
-              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                PRIORITY_STYLES[task.priority] ?? "bg-slate-100 text-slate-700"
+              className={`rounded px-2 py-0.5 text-[11px] font-medium ${
+                PRIORITY_STYLES[task.priority] ??
+                "border border-white/[0.08] bg-white/[0.04] text-zinc-400"
               }`}
             >
               {PRIORITY_LABELS[task.priority] ?? task.priority}
             </span>
-            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+            <span className="rounded border border-white/[0.07] bg-white/[0.03] px-2 py-0.5 text-[11px] font-medium text-zinc-400">
               {CATEGORY_LABELS[task.category] ?? task.category}
             </span>
             <span
-              className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                STATUS_STYLES[task.status] ?? "bg-slate-100 text-slate-700"
+              className={`rounded px-2 py-0.5 text-[11px] font-medium ${
+                STATUS_STYLES[task.status] ??
+                "border border-white/[0.08] bg-white/[0.04] text-zinc-300"
               }`}
             >
               {STATUS_LABELS[task.status] ?? task.status}
             </span>
           </div>
-          <h3 className="text-base font-semibold text-slate-900">
+          <h3 className="text-[14px] font-medium text-zinc-100">
             {task.title}
           </h3>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+        <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums text-zinc-500">
           {task.estimated_hours !== null &&
             task.estimated_hours !== undefined && (
               <span>{task.estimated_hours}h estimadas</span>
             )}
           {formattedDate && (
-            <span className={overdue ? "font-semibold text-red-700" : ""}>
+            <span className={overdue ? "font-medium text-red-400" : ""}>
               Prazo: {formattedDate}
               {overdue ? " (Atrasada)" : ""}
             </span>
@@ -83,16 +85,18 @@ export function TaskCard({
       </div>
 
       {task.description && (
-        <p className="mt-2 text-sm text-slate-600">{task.description}</p>
+        <p className="mt-2 text-[13px] leading-relaxed text-zinc-400">
+          {task.description}
+        </p>
       )}
 
-      <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-3">
+      <div className="mt-3.5 flex flex-wrap justify-end gap-2 border-t border-white/[0.06] pt-3">
         {onStatusChange && (
           <button
             type="button"
             disabled={isBusy}
             onClick={() => onStatusChange(task.id, quickAction.nextStatus)}
-            className="rounded border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+            className="rounded-md border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-xs font-medium text-emerald-300 transition-colors hover:bg-emerald-400/15 disabled:opacity-50"
           >
             {isBusy ? "Atualizando..." : quickAction.label}
           </button>
@@ -102,7 +106,7 @@ export function TaskCard({
             type="button"
             disabled={isBusy}
             onClick={() => onEdit(task)}
-            className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="rounded-md border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-zinc-100 disabled:opacity-50"
           >
             Editar
           </button>
@@ -112,7 +116,7 @@ export function TaskCard({
             type="button"
             disabled={isBusy}
             onClick={() => onDelete(task)}
-            className="rounded border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50"
+            className="rounded-md border border-red-400/20 bg-red-500/10 px-2.5 py-1 text-xs font-medium text-red-300 transition-colors hover:bg-red-500/15 disabled:opacity-50"
           >
             Excluir
           </button>

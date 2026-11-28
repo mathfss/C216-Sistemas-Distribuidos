@@ -10,7 +10,7 @@ export function TaskList({
 }) {
   if (tasks.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
+      <div className="rounded-lg border border-dashed border-white/[0.1] bg-[#141518] p-8 text-center text-[13px] text-zinc-400">
         {hasActiveFilters
           ? "Nenhuma tarefa encontrada com os filtros aplicados."
           : "Nenhuma tarefa cadastrada ainda."}
@@ -19,7 +19,7 @@ export function TaskList({
   }
 
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-2.5">
       {tasks.map((task) => (
         <TaskCard
           key={task.id}

@@ -34,15 +34,15 @@ export const STATUS_LABELS = Object.fromEntries(
 );
 
 export const PRIORITY_STYLES = {
-  low: "bg-slate-100 text-slate-700",
-  medium: "bg-blue-100 text-blue-700",
-  high: "bg-amber-100 text-amber-800",
-  urgent: "bg-red-100 text-red-700",
+  low: "border border-white/[0.08] bg-white/[0.04] text-zinc-400",
+  medium: "border border-sky-400/20 bg-sky-400/10 text-sky-300",
+  high: "border border-amber-400/20 bg-amber-400/10 text-amber-300",
+  urgent: "border border-red-400/25 bg-red-500/15 text-red-300",
 };
 
 export const STATUS_STYLES = {
-  pending: "bg-slate-100 text-slate-700",
-  in_progress: "bg-sky-100 text-sky-800",
-  done: "bg-emerald-100 text-emerald-800",
-  canceled: "bg-rose-100 text-rose-700",
+  pending: "border border-white/[0.08] bg-white/[0.04] text-zinc-300",
+  in_progress: "border border-amber-400/20 bg-amber-400/10 text-amber-300",
+  done: "border border-emerald-400/20 bg-emerald-400/10 text-emerald-300",
+  canceled: "border border-rose-400/20 bg-rose-400/10 text-rose-300",
 };
