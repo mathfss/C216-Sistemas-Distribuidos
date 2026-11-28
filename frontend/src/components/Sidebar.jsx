@@ -364,7 +364,7 @@ export function Sidebar({
         </div>
       </nav>
 
-      <div className="space-y-2 border-t border-white/[0.06] px-3 py-2.5">
+      <div className="shrink-0 space-y-2 border-t border-white/[0.06] px-3 py-2.5">
         {workspaces.length > 1 ? (
           <div className="flex items-center justify-between gap-2">
             <label htmlFor="sidebar-workspace-select" className="sr-only">
@@ -447,7 +447,7 @@ export function Sidebar({
 
   return (
     <>
-      <div className="hidden md:flex">{content}</div>
+      <div className="hidden h-full shrink-0 md:flex">{content}</div>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-40 flex md:hidden">

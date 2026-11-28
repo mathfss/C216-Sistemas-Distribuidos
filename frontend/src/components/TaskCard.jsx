@@ -64,7 +64,7 @@ export function TaskCard({
         onDragStart?.(task.id);
       }}
       onDragEnd={() => onDragEnd?.()}
-      className={`group rounded-lg border border-[#232336] bg-[#141420] p-3 transition-all hover:border-[#363654] hover:bg-[#171726] ${
+      className={`group relative rounded-lg border border-[#232336] bg-[#141420] p-3 transition-all hover:border-[#363654] hover:bg-[#171726] ${
         onStatusChange ? "cursor-grab active:cursor-grabbing" : ""
       } ${isDragging ? "scale-[0.98] border-[#7C6AF7]/60 opacity-45" : ""}`}
     >
