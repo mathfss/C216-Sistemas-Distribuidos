@@ -6,7 +6,69 @@ import {
   TASK_PRIORITIES,
   TASK_STATUSES,
 } from "../constants/tasks";
-import { validateTask } from "../validation";
+import {
+  UI_ALERT_ERROR,
+  UI_BACKDROP,
+  UI_BTN_PRIMARY,
+  UI_BTN_SECONDARY,
+  UI_CHIP_INPUT,
+  UI_CHIP_SELECT,
+  UI_FIELD_ERROR,
+  UI_INPUT,
+  UI_LABEL,
+  UI_MODAL_SURFACE,
+} from "../styles/ui";
+import { DESCRIPTION_MAX_LENGTH, validateTask } from "../validation";
+
+const PRIORITY_FLAG_COLOR = {
+  urgent: "text-rose-400",
+  high: "text-amber-400",
+  medium: "text-sky-400",
+  low: "text-emerald-400",
+};
+
+function Spinner() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className="h-3.5 w-3.5 animate-spin"
+    >
+      <circle
+        cx="8"
+        cy="8"
+        r="6"
+        stroke="currentColor"
+        strokeOpacity="0.25"
+        strokeWidth="2"
+      />
+      <path
+        d="M14 8a6 6 0 0 0-6-6"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function SelectChevron() {
+  return (
+    <svg
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="pointer-events-none absolute top-1/2 right-2 h-3 w-3 -translate-y-1/2 text-zinc-500"
+    >
+      <path d="m3 4.5 3 3 3-3" />
+    </svg>
+  );
+}
 
 function formatDateTime(isoString) {
   if (!isoString) return null;
@@ -174,256 +236,305 @@ export function TaskModal({
   }
 
   if (!isEditing) {
+    const flagColor = PRIORITY_FLAG_COLOR[priority] ?? "text-zinc-400";
+
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[2px]">
+      <div className={`${UI_BACKDROP} flex items-center justify-center p-4`}>
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="task-modal-title"
-          className="w-full max-w-lg rounded-xl border border-[#27273A] bg-[#14151D] p-6 text-zinc-100 shadow-2xl"
+          className={`${UI_MODAL_SURFACE} w-full max-w-2xl overflow-hidden`}
         >
-          <div className="mb-5 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#7C6AF7] to-[#4F46E5] text-xs font-bold text-white"
-              >
-                T
-              </span>
+          <div className="flex items-center justify-between border-b border-[#242536] px-5 py-3">
+            <div className="flex items-center gap-2 text-xs">
               <h2
                 id="task-modal-title"
-                className="font-display text-lg font-semibold text-white"
+                className="rounded-md bg-[#222334] px-2 py-0.5 font-medium text-zinc-100"
               >
                 Nova tarefa
               </h2>
+              <span className="text-[#7C7C96]">na coluna Pendente</span>
             </div>
+
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
               aria-label="Fechar"
-              className="rounded-md px-2 py-1 text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-zinc-100 disabled:opacity-50"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-zinc-100 disabled:opacity-50"
             >
               ×
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
-            {submitError && (
-              <p
-                role="alert"
-                className="rounded-lg border border-rose-400/25 bg-rose-500/10 p-3 text-xs text-rose-300"
-              >
-                {submitError}
-              </p>
-            )}
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="task-category"
-                className="block text-xs font-medium text-zinc-200"
-              >
-                Categoria
-              </label>
-              <select
-                id="task-category"
-                value={category}
-                onChange={(event) => {
-                  setCategory(event.target.value);
-                  setSubmitError("");
-                }}
-                disabled={isSubmitting}
-                className="w-full rounded-lg border border-[#2A2A3E] bg-[#0F1016] px-3 py-2 text-[13px] text-zinc-100 focus:border-[#7C6AF7]/70 focus:outline-none disabled:opacity-50"
-              >
-                {TASK_CATEGORIES.map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="task-title"
-                className="block text-xs font-medium text-zinc-200"
-              >
-                Título
-              </label>
-              <input
-                id="task-title"
-                type="text"
-                placeholder="Ex.: Otimizar consultas do dashboard"
-                value={title}
-                onChange={(event) => {
-                  setTitle(event.target.value);
-                  setSubmitError("");
-                }}
-                disabled={isSubmitting}
-                aria-invalid={errors.title ? "true" : "false"}
-                aria-describedby={errors.title ? "task-title-error" : undefined}
-                className="w-full rounded-lg border border-[#2A2A3E] bg-[#0F1016] px-3 py-2 text-[13px] text-zinc-100 placeholder:text-zinc-600 focus:border-[#7C6AF7]/70 focus:outline-none disabled:opacity-50"
-              />
-              {errors.title && (
-                <p
-                  id="task-title-error"
-                  role="alert"
-                  className="text-xs text-rose-400"
-                >
-                  {errors.title}
+          <form onSubmit={handleSubmit} noValidate>
+            <div className="space-y-3.5 px-5 py-4">
+              {submitError && (
+                <p role="alert" className={UI_ALERT_ERROR}>
+                  {submitError}
                 </p>
               )}
-            </div>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor="task-description"
-                  className="block text-xs font-medium text-zinc-200"
-                >
-                  Descrição
+              <div className="space-y-1">
+                <label htmlFor="task-title" className="sr-only">
+                  Título
                 </label>
-                <span className="text-[11px] text-zinc-500">opcional</span>
+                <input
+                  id="task-title"
+                  type="text"
+                  placeholder="Título da tarefa..."
+                  value={title}
+                  onChange={(event) => {
+                    setTitle(event.target.value);
+                    setSubmitError("");
+                  }}
+                  disabled={isSubmitting}
+                  aria-invalid={errors.title ? "true" : "false"}
+                  aria-describedby={
+                    errors.title ? "task-title-error" : undefined
+                  }
+                  className="w-full rounded-lg border border-[#28293D] bg-[#10111A] px-3.5 py-2.5 text-base font-medium text-white placeholder:text-[#5E5E78] transition-colors hover:border-[#363752] focus:border-[#7C6AF7]/70 focus:ring-2 focus:ring-[#7C6AF7]/20 focus:outline-none disabled:opacity-50"
+                />
+                {errors.title && (
+                  <p
+                    id="task-title-error"
+                    role="alert"
+                    className={UI_FIELD_ERROR}
+                  >
+                    {errors.title}
+                  </p>
+                )}
               </div>
-              <textarea
-                id="task-description"
-                rows={3}
-                placeholder="Adicione detalhes ou critérios de aceite..."
-                value={description}
-                onChange={(event) => {
-                  setDescription(event.target.value);
-                  setSubmitError("");
-                }}
-                disabled={isSubmitting}
-                aria-invalid={errors.description ? "true" : "false"}
-                aria-describedby={
-                  errors.description ? "task-description-error" : undefined
-                }
-                className="w-full rounded-lg border border-[#2A2A3E] bg-[#0F1016] px-3 py-2 text-[13px] text-zinc-100 placeholder:text-zinc-600 focus:border-[#7C6AF7]/70 focus:outline-none disabled:opacity-50"
-              />
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative">
+                  <label htmlFor="task-priority" className="sr-only">
+                    Prioridade
+                  </label>
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 ${flagColor}`}
+                  >
+                    <path d="M3.5 2.5v11M3.5 3h8l-1.5 2.75L11.5 8.5h-8" />
+                  </svg>
+                  <select
+                    id="task-priority"
+                    value={priority}
+                    onChange={(event) => {
+                      setPriority(event.target.value);
+                      setSubmitError("");
+                    }}
+                    disabled={isSubmitting}
+                    className={UI_CHIP_SELECT}
+                  >
+                    {TASK_PRIORITIES.map(({ value, label }) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                  <SelectChevron />
+                </div>
+
+                <div className="relative">
+                  <label htmlFor="task-category" className="sr-only">
+                    Categoria
+                  </label>
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400"
+                  >
+                    <path d="M2.5 8.2V3.5a1 1 0 0 1 1-1h4.7l5.3 5.3a1 1 0 0 1 0 1.4l-4.3 4.3a1 1 0 0 1-1.4 0L2.5 8.2Z" />
+                    <circle
+                      cx="5.5"
+                      cy="5.5"
+                      r="0.7"
+                      fill="currentColor"
+                      stroke="none"
+                    />
+                  </svg>
+                  <select
+                    id="task-category"
+                    value={category}
+                    onChange={(event) => {
+                      setCategory(event.target.value);
+                      setSubmitError("");
+                    }}
+                    disabled={isSubmitting}
+                    className={UI_CHIP_SELECT}
+                  >
+                    {TASK_CATEGORIES.map(({ value, label }) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                  <SelectChevron />
+                </div>
+
+                <div className="flex items-center gap-1">
+                  <label htmlFor="task-due-date" className="sr-only">
+                    Data limite
+                  </label>
+                  <input
+                    id="task-due-date"
+                    type="date"
+                    value={dueDate}
+                    onChange={(event) => {
+                      setDueDate(event.target.value);
+                      setSubmitError("");
+                    }}
+                    disabled={isSubmitting}
+                    aria-invalid={errors.due_date ? "true" : "false"}
+                    aria-describedby={
+                      errors.due_date ? "task-due-date-error" : undefined
+                    }
+                    className={`${UI_CHIP_INPUT} ${
+                      priority === "urgent" && !dueDate
+                        ? "border-rose-400/40"
+                        : ""
+                    }`}
+                  />
+                  {dueDate && (
+                    <button
+                      type="button"
+                      onClick={() => setDueDate("")}
+                      disabled={isSubmitting}
+                      aria-label="Limpar data limite"
+                      title="Limpar data"
+                      className="flex h-8 w-7 items-center justify-center rounded-md border border-[#2B2C42] bg-[#1D1E2C] text-xs text-zinc-400 transition-colors hover:text-rose-300 disabled:opacity-50"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+
+                <div className="relative">
+                  <label htmlFor="task-hours" className="sr-only">
+                    Horas estimadas
+                  </label>
+                  <input
+                    id="task-hours"
+                    type="number"
+                    min={1}
+                    max={200}
+                    placeholder="Horas"
+                    value={estimatedHours}
+                    onChange={(event) => {
+                      setEstimatedHours(event.target.value);
+                      setSubmitError("");
+                    }}
+                    disabled={isSubmitting}
+                    aria-invalid={errors.estimated_hours ? "true" : "false"}
+                    aria-describedby={
+                      errors.estimated_hours ? "task-hours-error" : undefined
+                    }
+                    className={`${UI_CHIP_INPUT} w-24`}
+                  />
+                </div>
+              </div>
+
+              {(errors.due_date || errors.estimated_hours) && (
+                <div className="space-y-1">
+                  {errors.due_date && (
+                    <p
+                      id="task-due-date-error"
+                      role="alert"
+                      className={UI_FIELD_ERROR}
+                    >
+                      {errors.due_date}
+                    </p>
+                  )}
+                  {errors.estimated_hours && (
+                    <p
+                      id="task-hours-error"
+                      role="alert"
+                      className={UI_FIELD_ERROR}
+                    >
+                      {errors.estimated_hours}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <div className="overflow-hidden rounded-lg border border-[#28293D] bg-[#10111A] focus-within:border-[#7C6AF7]/70 focus-within:ring-2 focus-within:ring-[#7C6AF7]/20">
+                <div className="flex items-center justify-between border-b border-[#202133] bg-[#141521] px-3 py-1.5 text-[11px] text-[#7C7C96]">
+                  <label
+                    htmlFor="task-description"
+                    className="font-medium text-zinc-300"
+                  >
+                    Descrição
+                  </label>
+                  <span className="tabular-nums text-[#666680]">
+                    {description.length}/{DESCRIPTION_MAX_LENGTH}
+                  </span>
+                </div>
+                <textarea
+                  id="task-description"
+                  rows={4}
+                  placeholder="Digite os detalhes ou critérios de aceite..."
+                  value={description}
+                  onChange={(event) => {
+                    setDescription(event.target.value);
+                    setSubmitError("");
+                  }}
+                  disabled={isSubmitting}
+                  aria-invalid={errors.description ? "true" : "false"}
+                  aria-describedby={
+                    errors.description ? "task-description-error" : undefined
+                  }
+                  className="w-full resize-none bg-transparent px-3.5 py-2.5 text-[13px] leading-relaxed text-zinc-200 placeholder:text-[#5E5E78] focus:outline-none disabled:opacity-50"
+                />
+              </div>
               {errors.description && (
                 <p
                   id="task-description-error"
                   role="alert"
-                  className="text-xs text-rose-400"
+                  className={UI_FIELD_ERROR}
                 >
                   {errors.description}
                 </p>
               )}
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="task-priority"
-                  className="block text-xs font-medium text-zinc-200"
-                >
-                  Prioridade
-                </label>
-                <select
-                  id="task-priority"
-                  value={priority}
-                  onChange={(event) => {
-                    setPriority(event.target.value);
-                    setSubmitError("");
-                  }}
-                  disabled={isSubmitting}
-                  className="w-full rounded-lg border border-[#2A2A3E] bg-[#0F1016] px-3 py-2 text-[13px] text-zinc-100 focus:border-[#7C6AF7]/70 focus:outline-none disabled:opacity-50"
-                >
-                  {TASK_PRIORITIES.map(({ value, label }) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            <div className="flex items-center justify-between border-t border-[#242536] bg-[#12131C] px-5 py-3">
+              <span className="text-[11px] text-[#666680]">
+                {priority === "urgent"
+                  ? "Prazo obrigatório para prioridade urgente"
+                  : "Pressione Esc para cancelar"}
+              </span>
 
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="task-due-date"
-                  className="block text-xs font-medium text-zinc-200"
-                >
-                  Data limite{priority === "urgent" ? " *" : ""}
-                </label>
-                <input
-                  id="task-due-date"
-                  type="date"
-                  value={dueDate}
-                  onChange={(event) => {
-                    setDueDate(event.target.value);
-                    setSubmitError("");
-                  }}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onClose}
                   disabled={isSubmitting}
-                  aria-invalid={errors.due_date ? "true" : "false"}
-                  aria-describedby={
-                    errors.due_date ? "task-due-date-error" : undefined
-                  }
-                  className="w-full rounded-lg border border-[#2A2A3E] bg-[#0F1016] px-2.5 py-2 text-[13px] text-zinc-100 focus:border-[#7C6AF7]/70 focus:outline-none disabled:opacity-50"
-                />
-                {errors.due_date && (
-                  <p
-                    id="task-due-date-error"
-                    role="alert"
-                    className="text-xs text-rose-400"
-                  >
-                    {errors.due_date}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="task-hours"
-                  className="block text-xs font-medium text-zinc-200"
+                  className={UI_BTN_SECONDARY}
                 >
-                  Horas estimadas
-                </label>
-                <input
-                  id="task-hours"
-                  type="number"
-                  min={1}
-                  max={200}
-                  placeholder="Ex.: 4"
-                  value={estimatedHours}
-                  onChange={(event) => {
-                    setEstimatedHours(event.target.value);
-                    setSubmitError("");
-                  }}
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
                   disabled={isSubmitting}
-                  aria-invalid={errors.estimated_hours ? "true" : "false"}
-                  aria-describedby={
-                    errors.estimated_hours ? "task-hours-error" : undefined
-                  }
-                  className="w-full rounded-lg border border-[#2A2A3E] bg-[#0F1016] px-3 py-2 text-[13px] text-zinc-100 placeholder:text-zinc-600 focus:border-[#7C6AF7]/70 focus:outline-none disabled:opacity-50"
-                />
-                {errors.estimated_hours && (
-                  <p
-                    id="task-hours-error"
-                    role="alert"
-                    className="text-xs text-rose-400"
-                  >
-                    {errors.estimated_hours}
-                  </p>
-                )}
+                  className={UI_BTN_PRIMARY}
+                >
+                  {isSubmitting && <Spinner />}
+                  <span>{isSubmitting ? "Salvando..." : "Criar tarefa"}</span>
+                </button>
               </div>
-            </div>
-
-            <div className="flex justify-end gap-2 border-t border-white/[0.06] pt-4">
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={isSubmitting}
-                className="rounded-lg border border-[#2A2A3E] bg-[#191A24] px-4 py-2 text-xs font-medium text-zinc-200 transition-colors hover:bg-[#222332] disabled:opacity-50"
-              >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="rounded-lg bg-[#2E9E6B] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#34B37A] disabled:opacity-50"
-              >
-                {isSubmitting ? "Salvando..." : "Criar tarefa"}
-              </button>
             </div>
           </form>
         </div>
@@ -438,7 +549,7 @@ export function TaskModal({
   const updatedLabel = formatDateTime(task.updated_at);
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-[2px]">
+    <div className={`${UI_BACKDROP} flex justify-end`}>
       <button
         type="button"
         aria-label="Fechar painel ao clicar fora"
@@ -452,11 +563,11 @@ export function TaskModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="task-modal-title"
-        className="flex h-full w-full max-w-4xl flex-col border-l border-[#26263A] bg-[#12131A] text-zinc-100 shadow-2xl"
+        className="flex h-full w-full max-w-4xl flex-col border-l border-[#292A3D] bg-[#14151F] text-zinc-100 shadow-2xl"
       >
-        <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/[0.06] px-5">
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#242536] px-5">
           <div className="flex items-center gap-2 text-xs">
-            <span className="font-medium text-zinc-300">
+            <span className="rounded bg-[#222334] px-2 py-0.5 font-medium text-zinc-200">
               {CATEGORY_LABELS[category] ?? category}
             </span>
             <span aria-hidden="true" className="text-zinc-600">
@@ -501,10 +612,7 @@ export function TaskModal({
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row">
             <div className="flex-1 space-y-6 p-6 sm:p-8 lg:overflow-y-auto">
               {submitError && (
-                <p
-                  role="alert"
-                  className="rounded-lg border border-rose-400/25 bg-rose-500/10 p-3 text-xs text-rose-300"
-                >
+                <p role="alert" className={UI_ALERT_ERROR}>
                   {submitError}
                 </p>
               )}
@@ -526,13 +634,13 @@ export function TaskModal({
                   aria-describedby={
                     errors.title ? "task-title-error" : undefined
                   }
-                  className="w-full rounded-lg border border-transparent bg-transparent px-1 py-1 font-display text-2xl font-semibold tracking-tight text-white transition-colors hover:border-white/[0.08] focus:border-[#7C6AF7]/60 focus:bg-[#0F1016] focus:px-2.5 focus:outline-none disabled:opacity-50"
+                  className="w-full rounded-lg border border-transparent bg-transparent px-1 py-1 font-display text-2xl font-semibold tracking-tight text-white transition-colors hover:border-[#28293D] focus:border-[#7C6AF7]/70 focus:bg-[#10111A] focus:px-2.5 focus:ring-2 focus:ring-[#7C6AF7]/20 focus:outline-none disabled:opacity-50"
                 />
                 {errors.title && (
                   <p
                     id="task-title-error"
                     role="alert"
-                    className="text-xs text-rose-400"
+                    className={UI_FIELD_ERROR}
                   >
                     {errors.title}
                   </p>
@@ -555,13 +663,13 @@ export function TaskModal({
                   aria-describedby={
                     errors.description ? "task-description-error" : undefined
                   }
-                  className="w-full resize-y rounded-lg border border-transparent bg-transparent px-1 py-1.5 text-sm leading-relaxed text-zinc-300 placeholder:text-zinc-600 transition-colors hover:border-white/[0.08] focus:border-[#7C6AF7]/60 focus:bg-[#0F1016] focus:px-3 focus:outline-none disabled:opacity-50"
+                  className="w-full resize-y rounded-lg border border-transparent bg-transparent px-1 py-1.5 text-sm leading-relaxed text-zinc-300 placeholder:text-[#5E5E78] transition-colors hover:border-[#28293D] focus:border-[#7C6AF7]/70 focus:bg-[#10111A] focus:px-3 focus:ring-2 focus:ring-[#7C6AF7]/20 focus:outline-none disabled:opacity-50"
                 />
                 {errors.description && (
                   <p
                     id="task-description-error"
                     role="alert"
-                    className="text-xs text-rose-400"
+                    className={UI_FIELD_ERROR}
                   >
                     {errors.description}
                   </p>
@@ -570,7 +678,7 @@ export function TaskModal({
 
               <section
                 aria-label="Tarefas relacionadas"
-                className="border-t border-white/[0.06] pt-5"
+                className="border-t border-[#242536] pt-5"
               >
                 <button
                   type="button"
@@ -587,11 +695,11 @@ export function TaskModal({
                 {relatedOpen && (
                   <div className="mt-3">
                     {relatedTasks.length === 0 ? (
-                      <p className="text-xs text-zinc-500">
+                      <p className="text-xs text-[#7C7C96]">
                         Nenhuma outra tarefa nesta categoria no momento.
                       </p>
                     ) : (
-                      <div className="divide-y divide-white/[0.05] overflow-hidden rounded-lg border border-white/[0.06] bg-[#161720]">
+                      <div className="divide-y divide-white/[0.05] overflow-hidden rounded-lg border border-[#242536] bg-[#181926]">
                         {relatedTasks.slice(0, 4).map((related) => (
                           <button
                             key={related.id}
@@ -618,7 +726,7 @@ export function TaskModal({
 
               <section
                 aria-label="Atividade e comentários"
-                className="space-y-4 border-t border-white/[0.06] pt-5"
+                className="space-y-4 border-t border-[#242536] pt-5"
               >
                 <h3 className="text-xs font-semibold tracking-wide text-zinc-300">
                   Atividade
@@ -665,7 +773,7 @@ export function TaskModal({
                   {notes.map((note) => (
                     <div
                       key={note.id}
-                      className="rounded-lg border border-white/[0.07] bg-[#161720] p-3"
+                      className="rounded-lg border border-[#242536] bg-[#181926] p-3"
                     >
                       <div className="flex items-center justify-between text-[11px] text-zinc-500">
                         <span className="font-medium text-zinc-300">
@@ -680,7 +788,7 @@ export function TaskModal({
                   ))}
                 </div>
 
-                <div className="rounded-lg border border-[#242436] bg-[#161720] p-2.5">
+                <div className="rounded-lg border border-[#28293D] bg-[#10111A] p-2.5 focus-within:border-[#7C6AF7]/70 focus-within:ring-2 focus-within:ring-[#7C6AF7]/20">
                   <label htmlFor="task-note-input" className="sr-only">
                     Adicionar comentário
                   </label>
@@ -690,14 +798,14 @@ export function TaskModal({
                     value={noteDraft}
                     onChange={(event) => setNoteDraft(event.target.value)}
                     placeholder="Escreva um comentário ou atualização de progresso..."
-                    className="w-full resize-none bg-transparent text-xs text-zinc-200 placeholder:text-zinc-600 focus:outline-none"
+                    className="w-full resize-none bg-transparent text-xs text-zinc-200 placeholder:text-[#5E5E78] focus:outline-none"
                   />
                   <div className="mt-2 flex justify-end">
                     <button
                       type="button"
                       onClick={handleAddNote}
                       disabled={!noteDraft.trim()}
-                      className="rounded-md border border-white/[0.1] bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition-colors hover:bg-white/[0.12] disabled:opacity-40"
+                      className={UI_BTN_SECONDARY}
                     >
                       Comentar
                     </button>
@@ -708,92 +816,89 @@ export function TaskModal({
 
             <aside
               aria-label="Propriedades editáveis"
-              className="w-full shrink-0 space-y-4 border-t border-white/[0.06] bg-[#0F1016] p-5 lg:w-72 lg:overflow-y-auto lg:border-t-0 lg:border-l"
+              className="w-full shrink-0 space-y-4 border-t border-[#242536] bg-[#10111A] p-5 lg:w-72 lg:overflow-y-auto lg:border-t-0 lg:border-l"
             >
-              <p className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
+              <p className="text-[11px] font-semibold tracking-wider text-[#6B6B85] uppercase">
                 Propriedades
               </p>
 
               <div className="space-y-1.5">
-                <label
-                  htmlFor="task-status"
-                  className="block text-xs font-medium text-zinc-400"
-                >
+                <label htmlFor="task-status" className={UI_LABEL}>
                   Status
                 </label>
-                <select
-                  id="task-status"
-                  value={status}
-                  onChange={(event) => {
-                    setStatus(event.target.value);
-                    setSubmitError("");
-                  }}
-                  disabled={isSubmitting}
-                  className="w-full rounded-lg border border-[#252538] bg-[#14151E] px-2.5 py-2 text-xs text-zinc-100 focus:border-[#7C6AF7]/70 focus:outline-none disabled:opacity-50"
-                >
-                  {TASK_STATUSES.map(({ value, label }) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    id="task-status"
+                    value={status}
+                    onChange={(event) => {
+                      setStatus(event.target.value);
+                      setSubmitError("");
+                    }}
+                    disabled={isSubmitting}
+                    className={`${UI_INPUT} appearance-none pr-7`}
+                  >
+                    {TASK_STATUSES.map(({ value, label }) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                  <SelectChevron />
+                </div>
               </div>
 
               <div className="space-y-1.5">
-                <label
-                  htmlFor="task-priority"
-                  className="block text-xs font-medium text-zinc-400"
-                >
+                <label htmlFor="task-priority" className={UI_LABEL}>
                   Prioridade
                 </label>
-                <select
-                  id="task-priority"
-                  value={priority}
-                  onChange={(event) => {
-                    setPriority(event.target.value);
-                    setSubmitError("");
-                  }}
-                  disabled={isSubmitting}
-                  className="w-full rounded-lg border border-[#252538] bg-[#14151E] px-2.5 py-2 text-xs text-zinc-100 focus:border-[#7C6AF7]/70 focus:outline-none disabled:opacity-50"
-                >
-                  {TASK_PRIORITIES.map(({ value, label }) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    id="task-priority"
+                    value={priority}
+                    onChange={(event) => {
+                      setPriority(event.target.value);
+                      setSubmitError("");
+                    }}
+                    disabled={isSubmitting}
+                    className={`${UI_INPUT} appearance-none pr-7`}
+                  >
+                    {TASK_PRIORITIES.map(({ value, label }) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                  <SelectChevron />
+                </div>
               </div>
 
               <div className="space-y-1.5">
-                <label
-                  htmlFor="task-category"
-                  className="block text-xs font-medium text-zinc-400"
-                >
+                <label htmlFor="task-category" className={UI_LABEL}>
                   Categoria
                 </label>
-                <select
-                  id="task-category"
-                  value={category}
-                  onChange={(event) => {
-                    setCategory(event.target.value);
-                    setSubmitError("");
-                  }}
-                  disabled={isSubmitting}
-                  className="w-full rounded-lg border border-[#252538] bg-[#14151E] px-2.5 py-2 text-xs text-zinc-100 focus:border-[#7C6AF7]/70 focus:outline-none disabled:opacity-50"
-                >
-                  {TASK_CATEGORIES.map(({ value, label }) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    id="task-category"
+                    value={category}
+                    onChange={(event) => {
+                      setCategory(event.target.value);
+                      setSubmitError("");
+                    }}
+                    disabled={isSubmitting}
+                    className={`${UI_INPUT} appearance-none pr-7`}
+                  >
+                    {TASK_CATEGORIES.map(({ value, label }) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                  <SelectChevron />
+                </div>
               </div>
 
               <div className="space-y-1.5">
-                <label
-                  htmlFor="task-due-date"
-                  className="block text-xs font-medium text-zinc-400"
-                >
+                <label htmlFor="task-due-date" className={UI_LABEL}>
                   Data limite{priority === "urgent" ? " *" : ""}
                 </label>
                 <input
@@ -809,13 +914,13 @@ export function TaskModal({
                   aria-describedby={
                     errors.due_date ? "task-due-date-error" : undefined
                   }
-                  className="w-full rounded-lg border border-[#252538] bg-[#14151E] px-2.5 py-2 text-xs text-zinc-100 focus:border-[#7C6AF7]/70 focus:outline-none disabled:opacity-50"
+                  className={UI_INPUT}
                 />
                 {errors.due_date && (
                   <p
                     id="task-due-date-error"
                     role="alert"
-                    className="text-xs text-rose-400"
+                    className={UI_FIELD_ERROR}
                   >
                     {errors.due_date}
                   </p>
@@ -823,10 +928,7 @@ export function TaskModal({
               </div>
 
               <div className="space-y-1.5">
-                <label
-                  htmlFor="task-hours"
-                  className="block text-xs font-medium text-zinc-400"
-                >
+                <label htmlFor="task-hours" className={UI_LABEL}>
                   Horas estimadas
                 </label>
                 <input
@@ -844,13 +946,13 @@ export function TaskModal({
                   aria-describedby={
                     errors.estimated_hours ? "task-hours-error" : undefined
                   }
-                  className="w-full rounded-lg border border-[#252538] bg-[#14151E] px-2.5 py-2 text-xs text-zinc-100 focus:border-[#7C6AF7]/70 focus:outline-none disabled:opacity-50"
+                  className={UI_INPUT}
                 />
                 {errors.estimated_hours && (
                   <p
                     id="task-hours-error"
                     role="alert"
-                    className="text-xs text-rose-400"
+                    className={UI_FIELD_ERROR}
                   >
                     {errors.estimated_hours}
                   </p>
@@ -859,8 +961,8 @@ export function TaskModal({
             </aside>
           </div>
 
-          <div className="flex shrink-0 items-center justify-between border-t border-white/[0.06] bg-[#101118] px-6 py-3">
-            <span className="text-[11px] text-zinc-500">
+          <div className="flex shrink-0 items-center justify-between border-t border-[#242536] bg-[#12131C] px-6 py-3">
+            <span className="text-[11px] text-[#666680]">
               Pressione Esc para fechar
             </span>
             <div className="flex items-center gap-2">
@@ -868,16 +970,19 @@ export function TaskModal({
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="rounded-lg border border-[#2A2A3E] bg-[#191A24] px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-[#222332] disabled:opacity-50"
+                className={UI_BTN_SECONDARY}
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="rounded-lg bg-[#2E9E6B] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#34B37A] disabled:opacity-50"
+                className={UI_BTN_PRIMARY}
               >
-                {isSubmitting ? "Salvando..." : "Salvar alterações"}
+                {isSubmitting && <Spinner />}
+                <span>
+                  {isSubmitting ? "Salvando..." : "Salvar alterações"}
+                </span>
               </button>
             </div>
           </div>

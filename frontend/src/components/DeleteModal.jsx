@@ -1,4 +1,11 @@
 import { useEffect, useState } from "react";
+import {
+  UI_ALERT_ERROR,
+  UI_BACKDROP,
+  UI_BTN_DANGER,
+  UI_BTN_SECONDARY,
+  UI_MODAL_SURFACE,
+} from "../styles/ui";
 
 export function DeleteModal({ task, onConfirm, onClose }) {
   const [isDeleting, setIsDeleting] = useState(false);
@@ -28,41 +35,58 @@ export function DeleteModal({ task, onConfirm, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+    <div className={`${UI_BACKDROP} flex items-center justify-center p-4`}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="delete-modal-title"
-        className="w-full max-w-md rounded-lg border border-white/[0.1] bg-[#141518] p-5 text-zinc-100"
+        className={`${UI_MODAL_SURFACE} w-full max-w-md overflow-hidden`}
       >
-        <h2
-          id="delete-modal-title"
-          className="text-base font-semibold text-zinc-100"
-        >
-          Excluir tarefa
-        </h2>
-
-        <p className="mt-2 text-[13px] text-zinc-400">
-          Tem certeza que deseja excluir a tarefa{" "}
-          <span className="font-medium text-zinc-100">{task.title}</span>? Essa
-          ação não pode ser desfeita.
-        </p>
-
-        {error && (
-          <p
-            role="alert"
-            className="mt-3 rounded-md border border-red-400/25 bg-red-500/10 p-2.5 text-xs text-red-300"
+        <div className="flex items-start gap-3 px-5 pt-5 pb-4">
+          <span
+            aria-hidden="true"
+            className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-rose-400/25 bg-rose-500/12 text-rose-300"
           >
-            {error}
-          </p>
-        )}
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-4 w-4"
+              aria-hidden="true"
+            >
+              <path d="M3 4.5h10M6 4.5V3.25A.75.75 0 0 1 6.75 2.5h2.5a.75.75 0 0 1 .75.75V4.5M5 4.5l.5 8.25a1 1 0 0 0 1 .95h3a1 1 0 0 0 1-.95L11 4.5" />
+            </svg>
+          </span>
 
-        <div className="mt-5 flex justify-end gap-2 border-t border-white/[0.06] pt-3">
+          <div className="min-w-0 flex-1">
+            <h2
+              id="delete-modal-title"
+              className="text-sm font-semibold text-zinc-100"
+            >
+              Excluir tarefa
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#8A8AA6]">
+              Tem certeza que deseja excluir{" "}
+              <span className="font-medium text-zinc-100">{task.title}</span>?
+              Essa ação não pode ser desfeita.
+            </p>
+            {error && (
+              <p role="alert" className={`${UI_ALERT_ERROR} mt-3`}>
+                {error}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-2 border-t border-[#242536] bg-[#12131C] px-5 py-3">
           <button
             type="button"
             onClick={onClose}
             disabled={isDeleting}
-            className="rounded-md border border-white/[0.08] bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-zinc-100 disabled:opacity-50"
+            className={UI_BTN_SECONDARY}
           >
             Cancelar
           </button>
@@ -70,7 +94,7 @@ export function DeleteModal({ task, onConfirm, onClose }) {
             type="button"
             onClick={handleConfirm}
             disabled={isDeleting}
-            className="rounded-md bg-red-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-red-500 disabled:opacity-50"
+            className={UI_BTN_DANGER}
           >
             {isDeleting ? "Excluindo..." : "Confirmar exclusão"}
           </button>

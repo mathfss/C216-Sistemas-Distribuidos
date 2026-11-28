@@ -22,6 +22,7 @@ import {
   updateTask,
   updateTaskStatus,
 } from "./services/tasks";
+import { UI_ALERT_ERROR, UI_ALERT_SUCCESS, UI_BTN_PRIMARY } from "./styles/ui";
 
 const EMPTY_FILTERS = {
   search: "",
@@ -56,6 +57,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [actionError, setActionError] = useState("");
+  const [feedbackMessage, setFeedbackMessage] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -96,6 +98,12 @@ export default function App() {
     };
   }, [filters, reloadKey]);
 
+  useEffect(() => {
+    if (!feedbackMessage) return undefined;
+    const timer = window.setTimeout(() => setFeedbackMessage(""), 3200);
+    return () => window.clearTimeout(timer);
+  }, [feedbackMessage]);
+
   function refreshData() {
     setReloadKey((current) => current + 1);
   }
@@ -115,8 +123,10 @@ export default function App() {
   async function handleSaveTask(values) {
     if (editingTask) {
       await updateTask(editingTask.id, values);
+      setFeedbackMessage("Alterações salvas com sucesso.");
     } else {
       await createTask(values);
+      setFeedbackMessage("Tarefa criada com sucesso.");
     }
     refreshData();
   }
@@ -126,6 +136,7 @@ export default function App() {
     setBusyTaskId(taskId);
     try {
       await updateTaskStatus(taskId, nextStatus);
+      setFeedbackMessage("Status da tarefa atualizado.");
       refreshData();
     } catch (error) {
       setActionError(error.message);
@@ -137,6 +148,7 @@ export default function App() {
   async function handleConfirmDelete() {
     if (!deletingTask) return;
     await deleteTask(deletingTask.id);
+    setFeedbackMessage("Tarefa excluída.");
     refreshData();
   }
 
@@ -257,7 +269,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleOpenCreate}
-              className="rounded-lg bg-gradient-to-r from-[#7C6AF7] to-[#635BFF] px-3.5 py-1.5 text-xs font-semibold text-white shadow-[0_0_20px_rgba(124,106,247,0.3)] transition-all hover:brightness-110"
+              className={`${UI_BTN_PRIMARY} h-8`}
             >
               + Nova tarefa
             </button>
@@ -266,10 +278,7 @@ export default function App() {
 
         {actionError && (
           <div className="px-5 pt-4">
-            <p
-              role="alert"
-              className="rounded-xl border border-rose-400/25 bg-rose-500/10 p-3 text-xs text-rose-300"
-            >
+            <p role="alert" className={UI_ALERT_ERROR}>
               {actionError}
             </p>
           </div>
@@ -512,6 +521,16 @@ export default function App() {
           onConfirm={handleConfirmDelete}
           onClose={() => setDeletingTask(null)}
         />
+      )}
+
+      {feedbackMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed right-5 bottom-5 z-50"
+        >
+          <p className={UI_ALERT_SUCCESS}>{feedbackMessage}</p>
+        </div>
       )}
     </div>
   );
