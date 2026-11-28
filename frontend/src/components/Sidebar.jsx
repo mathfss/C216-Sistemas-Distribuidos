@@ -18,6 +18,17 @@ function IconBase({ children, className = "h-[15px] w-[15px] shrink-0" }) {
   );
 }
 
+function DashboardIcon() {
+  return (
+    <IconBase>
+      <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" />
+      <rect x="9" y="2.5" width="4.5" height="4.5" rx="1" />
+      <rect x="2.5" y="9" width="4.5" height="4.5" rx="1" />
+      <rect x="9" y="9" width="4.5" height="4.5" rx="1" />
+    </IconBase>
+  );
+}
+
 function SearchIcon() {
   return (
     <IconBase>
@@ -142,6 +153,8 @@ function NavButton({ active, icon, label, count, onClick }) {
 }
 
 export function Sidebar({
+  activePage = "dashboard",
+  onSelectPage,
   filters,
   summary,
   onSelectFilter,
@@ -153,11 +166,20 @@ export function Sidebar({
   const [viewsOpen, setViewsOpen] = useState(true);
   const [categoriesOpen, setCategoriesOpen] = useState(true);
 
-  const isAllActive = !filters.status && !filters.priority && !filters.category;
+  const isDashboardActive = activePage === "dashboard";
+  const isAllTasksActive =
+    activePage === "tasks" &&
+    !filters.status &&
+    !filters.priority &&
+    !filters.category;
   const isUrgentActive =
-    filters.priority === "urgent" && !filters.status && !filters.category;
+    activePage === "tasks" &&
+    filters.priority === "urgent" &&
+    !filters.status &&
+    !filters.category;
 
-  function applyNavigation(nextFilters) {
+  function applyTaskNavigation(nextFilters) {
+    onSelectPage?.("tasks");
     onSelectFilter(nextFilters);
     if (onCloseMobile) {
       onCloseMobile();
@@ -213,11 +235,20 @@ export function Sidebar({
       <nav className="flex-1 space-y-5 overflow-y-auto px-2 py-2">
         <div className="space-y-0.5">
           <NavButton
-            active={isAllActive}
+            active={isDashboardActive}
+            icon={<DashboardIcon />}
+            label="Dashboard"
+            onClick={() => {
+              onSelectPage?.("dashboard");
+              if (onCloseMobile) onCloseMobile();
+            }}
+          />
+          <NavButton
+            active={isAllTasksActive}
             icon={<InboxIcon />}
             label="Todas as tarefas"
             onClick={() =>
-              applyNavigation({
+              applyTaskNavigation({
                 search: filters.search,
                 category: "",
                 priority: "",
@@ -231,7 +262,7 @@ export function Sidebar({
             label="Urgentes"
             count={summary?.urgent_open}
             onClick={() =>
-              applyNavigation({
+              applyTaskNavigation({
                 search: filters.search,
                 category: "",
                 priority: isUrgentActive ? "" : "urgent",
@@ -254,7 +285,8 @@ export function Sidebar({
           {viewsOpen && (
             <div className="space-y-0.5">
               {TASK_STATUSES.map(({ value, label }) => {
-                const active = filters.status === value;
+                const active =
+                  activePage === "tasks" && filters.status === value;
                 return (
                   <NavButton
                     key={value}
@@ -262,7 +294,7 @@ export function Sidebar({
                     icon={<StatusIcon status={value} />}
                     label={label}
                     onClick={() =>
-                      applyNavigation({
+                      applyTaskNavigation({
                         search: filters.search,
                         category: "",
                         priority: "",
@@ -289,7 +321,8 @@ export function Sidebar({
           {categoriesOpen && (
             <div className="space-y-0.5">
               {TASK_CATEGORIES.map(({ value, label }) => {
-                const active = filters.category === value;
+                const active =
+                  activePage === "tasks" && filters.category === value;
                 return (
                   <NavButton
                     key={value}
@@ -297,7 +330,7 @@ export function Sidebar({
                     icon={<CategoryIcon />}
                     label={label}
                     onClick={() =>
-                      applyNavigation({
+                      applyTaskNavigation({
                         search: filters.search,
                         category: active ? "" : value,
                         priority: "",
