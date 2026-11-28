@@ -118,7 +118,17 @@ export function TaskCard({
       </span>
 
       <h3 className="text-[13px] leading-snug font-medium text-zinc-100">
-        {task.title}
+        {onEdit ? (
+          <button
+            type="button"
+            onClick={() => onEdit(task)}
+            className="text-left transition-colors hover:text-[#B4A8FF]"
+          >
+            {task.title}
+          </button>
+        ) : (
+          task.title
+        )}
       </h3>
 
       {task.description && (

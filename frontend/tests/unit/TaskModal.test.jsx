@@ -119,4 +119,50 @@ describe("TaskModal", () => {
 
     expect(onClose).toHaveBeenCalledTimes(2);
   });
+
+  it("exibe breadcrumb, tarefas relacionadas e permite adicionar comentário no drawer de detalhes", async () => {
+    const user = userEvent.setup();
+    window.localStorage.clear();
+    const task = {
+      id: 7,
+      title: "Refinar layout do painel",
+      description: "Ajustar propriedades laterais",
+      category: "frontend",
+      priority: "medium",
+      status: "in_progress",
+      due_date: "2026-12-10",
+      estimated_hours: 3,
+    };
+    const related = {
+      id: 8,
+      title: "Ajustar contraste dos botões",
+      category: "frontend",
+      priority: "low",
+      status: "done",
+    };
+
+    render(
+      <TaskModal
+        task={task}
+        allTasks={[task, related]}
+        onSubmit={vi.fn().mockResolvedValue({})}
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(screen.getAllByText("TF-7").length).toBeGreaterThan(0);
+    expect(
+      screen.getByText("Ajustar contraste dos botões"),
+    ).toBeInTheDocument();
+
+    await user.type(
+      screen.getByLabelText("Adicionar comentário"),
+      "Progresso validado no review",
+    );
+    await user.click(screen.getByRole("button", { name: "Comentar" }));
+
+    expect(
+      screen.getByText("Progresso validado no review"),
+    ).toBeInTheDocument();
+  });
 });

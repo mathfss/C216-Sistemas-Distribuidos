@@ -462,8 +462,16 @@ export default function App() {
 
       {isFormOpen && (
         <TaskModal
+          key={editingTask?.id ?? "new"}
           task={editingTask}
+          allTasks={tasks}
           onSubmit={handleSaveTask}
+          onSelectTask={handleOpenEdit}
+          onDelete={(taskToDelete) => {
+            setIsFormOpen(false);
+            setEditingTask(null);
+            setDeletingTask(taskToDelete);
+          }}
           onClose={() => {
             setIsFormOpen(false);
             setEditingTask(null);
