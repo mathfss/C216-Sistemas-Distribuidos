@@ -4,39 +4,8 @@ import {
   PRIORITY_LABELS,
   STATUS_LABELS,
 } from "../constants/tasks";
-
-const CATEGORY_DOTS = {
-  backend: {
-    dot: "bg-[#8B7CFF]",
-    avatar: "bg-[#7C6AF7]/20 text-[#C4BAFF] border-[#7C6AF7]/30",
-    code: "BE",
-  },
-  frontend: {
-    dot: "bg-sky-400",
-    avatar: "bg-sky-500/20 text-sky-300 border-sky-400/30",
-    code: "FE",
-  },
-  devops: {
-    dot: "bg-rose-400",
-    avatar: "bg-rose-500/20 text-rose-300 border-rose-400/30",
-    code: "DO",
-  },
-  database: {
-    dot: "bg-amber-400",
-    avatar: "bg-amber-500/20 text-amber-300 border-amber-400/30",
-    code: "DB",
-  },
-  design: {
-    dot: "bg-violet-400",
-    avatar: "bg-violet-500/20 text-violet-300 border-violet-400/30",
-    code: "DS",
-  },
-  docs: {
-    dot: "bg-emerald-400",
-    avatar: "bg-emerald-500/20 text-emerald-300 border-emerald-400/30",
-    code: "DC",
-  },
-};
+import { CategoryIcon, CategoryIconBox, CategoryPill } from "./CategoryBadge";
+import { PriorityIcon } from "./PriorityBadge";
 
 const MONTHS_PT = [
   "jan",
@@ -102,71 +71,7 @@ function getQuickStatusAction(status) {
 }
 
 function PriorityGlyph({ priority }) {
-  if (priority === "urgent") {
-    return (
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        aria-hidden="true"
-        className="h-3.5 w-3.5 shrink-0 text-rose-400"
-      >
-        <rect
-          x="2"
-          y="2"
-          width="12"
-          height="12"
-          rx="2.5"
-          fill="currentColor"
-          fillOpacity="0.18"
-          stroke="currentColor"
-          strokeWidth="1.2"
-        />
-        <path
-          d="M8 5v3.5"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        <circle cx="8" cy="11" r="0.85" fill="currentColor" />
-      </svg>
-    );
-  }
-
-  const litBars = priority === "high" ? 3 : priority === "medium" ? 2 : 1;
-
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="currentColor"
-      aria-hidden="true"
-      className="h-3.5 w-3.5 shrink-0"
-    >
-      <rect
-        x="2.5"
-        y="9.5"
-        width="2.4"
-        height="4"
-        rx="0.6"
-        className={litBars >= 1 ? "text-zinc-300" : "text-zinc-700"}
-      />
-      <rect
-        x="6.8"
-        y="6.5"
-        width="2.4"
-        height="7"
-        rx="0.6"
-        className={litBars >= 2 ? "text-zinc-300" : "text-zinc-700"}
-      />
-      <rect
-        x="11.1"
-        y="3.5"
-        width="2.4"
-        height="10"
-        rx="0.6"
-        className={litBars >= 3 ? "text-zinc-200" : "text-zinc-700"}
-      />
-    </svg>
-  );
+  return <PriorityIcon priority={priority} className="h-3.5 w-3.5 shrink-0" />;
 }
 
 function StatusGlyph({ status }) {
@@ -238,13 +143,7 @@ function StatusGlyph({ status }) {
 function GroupHeaderIcon({ groupBy, groupKey }) {
   if (groupBy === "status") return <StatusGlyph status={groupKey} />;
   if (groupBy === "priority") return <PriorityGlyph priority={groupKey} />;
-  const dot = CATEGORY_DOTS[groupKey]?.dot ?? "bg-zinc-400";
-  return (
-    <span
-      aria-hidden="true"
-      className={`h-2 w-2 shrink-0 rounded-full ${dot}`}
-    />
-  );
+  return <CategoryIcon category={groupKey} className="h-3.5 w-3.5 shrink-0" />;
 }
 
 function ProgressCurve({ summary }) {
@@ -486,9 +385,6 @@ export function TaskListView({
                     {!isCollapsed && (
                       <ul className="divide-y divide-white/[0.04]">
                         {group.items.map((task) => {
-                          const cat =
-                            CATEGORY_DOTS[task.category] ??
-                            CATEGORY_DOTS.backend;
                           const quickAction = getQuickStatusAction(task.status);
                           const isBusy = busyTaskId === task.id;
                           const isSelected = selectedTask?.id === task.id;
@@ -579,25 +475,17 @@ export function TaskListView({
                                   </button>
                                 </div>
 
-                                <span className="hidden items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.02] px-2 py-0.5 text-[11px] text-zinc-400 sm:inline-flex">
-                                  <span
-                                    aria-hidden="true"
-                                    className={`h-1.5 w-1.5 rounded-full ${cat.dot}`}
-                                  />
-                                  {CATEGORY_LABELS[task.category] ??
-                                    task.category}
-                                </span>
+                                <CategoryPill
+                                  category={task.category}
+                                  className="hidden sm:inline-flex"
+                                />
 
-                                <span
-                                  aria-hidden="true"
-                                  title={
-                                    CATEGORY_LABELS[task.category] ??
-                                    task.category
-                                  }
-                                  className={`hidden h-5 w-5 items-center justify-center rounded-full border text-[9px] font-semibold lg:flex ${cat.avatar}`}
-                                >
-                                  {cat.code}
-                                </span>
+                                <CategoryIconBox
+                                  category={task.category}
+                                  size="xs"
+                                  rounded="full"
+                                  className="hidden lg:inline-flex"
+                                />
 
                                 <span
                                   className={`w-12 text-right text-[11px] tabular-nums ${
@@ -667,11 +555,9 @@ export function TaskListView({
                 <div className="flex items-center justify-between">
                   <dt className="text-zinc-500">Categoria</dt>
                   <dd className="flex items-center gap-1.5 text-zinc-200">
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        CATEGORY_DOTS[selectedTask.category]?.dot ??
-                        "bg-zinc-400"
-                      }`}
+                    <CategoryIcon
+                      category={selectedTask.category}
+                      className="h-3.5 w-3.5 shrink-0"
                     />
                     <span>{CATEGORY_LABELS[selectedTask.category]}</span>
                   </dd>

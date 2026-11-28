@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { TASK_CATEGORIES, TASK_STATUSES } from "../constants/tasks";
+import { CategoryIcon } from "./CategoryBadge";
+import { PriorityIcon } from "./PriorityBadge";
 import { TaskFlowLogo, TaskFlowWordmark } from "./TaskFlowLogo";
 
 function IconBase({ children, className = "h-[15px] w-[15px] shrink-0" }) {
@@ -67,11 +69,7 @@ function InboxIcon() {
 
 function UrgentIcon() {
   return (
-    <IconBase>
-      <circle cx="8" cy="8" r="5.5" />
-      <path d="M8 5.25v3.25" />
-      <circle cx="8" cy="10.75" r="0.5" fill="currentColor" stroke="none" />
-    </IconBase>
+    <PriorityIcon priority="urgent" className="h-[15px] w-[15px] shrink-0" />
   );
 }
 
@@ -107,16 +105,6 @@ function StatusIcon({ status }) {
   return (
     <IconBase className="h-[15px] w-[15px] shrink-0 text-zinc-400">
       <circle cx="8" cy="8" r="5.5" strokeDasharray="2 2" />
-    </IconBase>
-  );
-}
-
-function CategoryIcon() {
-  return (
-    <IconBase>
-      <path d="M2.75 5.25 8 2.75l5.25 2.5L8 7.75l-5.25-2.5Z" />
-      <path d="M2.75 8.25 8 10.75l5.25-2.5" />
-      <path d="M2.75 11.25 8 13.75l5.25-2.5" />
     </IconBase>
   );
 }
@@ -351,7 +339,12 @@ export function Sidebar({
                   <NavButton
                     key={value}
                     active={active}
-                    icon={<CategoryIcon />}
+                    icon={
+                      <CategoryIcon
+                        category={value}
+                        className="h-[15px] w-[15px] shrink-0"
+                      />
+                    }
                     label={label}
                     onClick={() =>
                       applyTaskNavigation({

@@ -19,14 +19,9 @@ import {
   UI_MODAL_SURFACE,
 } from "../styles/ui";
 import { DESCRIPTION_MAX_LENGTH, validateTask } from "../validation";
+import { CategoryIcon, getCategoryTheme } from "./CategoryBadge";
+import { PriorityIcon } from "./PriorityBadge";
 import { TaskFlowLogo } from "./TaskFlowLogo";
-
-const PRIORITY_FLAG_COLOR = {
-  urgent: "text-rose-400",
-  high: "text-amber-400",
-  medium: "text-sky-400",
-  low: "text-emerald-400",
-};
 
 function Spinner() {
   return (
@@ -237,8 +232,6 @@ export function TaskModal({
   }
 
   if (!isEditing) {
-    const flagColor = PRIORITY_FLAG_COLOR[priority] ?? "text-zinc-400";
-
     return (
       <div className={`${UI_BACKDROP} flex items-center justify-center p-4`}>
         <div
@@ -314,18 +307,10 @@ export function TaskModal({
                   <label htmlFor="task-priority" className="sr-only">
                     Prioridade
                   </label>
-                  <svg
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 ${flagColor}`}
-                  >
-                    <path d="M3.5 2.5v11M3.5 3h8l-1.5 2.75L11.5 8.5h-8" />
-                  </svg>
+                  <PriorityIcon
+                    priority={priority}
+                    className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2"
+                  />
                   <select
                     id="task-priority"
                     value={priority}
@@ -349,25 +334,10 @@ export function TaskModal({
                   <label htmlFor="task-category" className="sr-only">
                     Categoria
                   </label>
-                  <svg
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400"
-                  >
-                    <path d="M2.5 8.2V3.5a1 1 0 0 1 1-1h4.7l5.3 5.3a1 1 0 0 1 0 1.4l-4.3 4.3a1 1 0 0 1-1.4 0L2.5 8.2Z" />
-                    <circle
-                      cx="5.5"
-                      cy="5.5"
-                      r="0.7"
-                      fill="currentColor"
-                      stroke="none"
-                    />
-                  </svg>
+                  <CategoryIcon
+                    category={category}
+                    className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2"
+                  />
                   <select
                     id="task-category"
                     value={category}
@@ -569,8 +539,15 @@ export function TaskModal({
       >
         <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#242536] px-5">
           <div className="flex items-center gap-2 text-xs">
-            <span className="rounded bg-[#222334] px-2 py-0.5 font-medium text-zinc-200">
-              {CATEGORY_LABELS[category] ?? category}
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-medium ${getCategoryTheme(category).pill}`}
+            >
+              <CategoryIcon
+                category={category}
+                className="h-3.5 w-3.5 shrink-0"
+                colored={false}
+              />
+              <span>{CATEGORY_LABELS[category] ?? category}</span>
             </span>
             <span aria-hidden="true" className="text-zinc-600">
               ›

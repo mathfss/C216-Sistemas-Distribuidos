@@ -1,54 +1,37 @@
 import { useMemo, useState } from "react";
 import { TASK_CATEGORIES } from "../constants/tasks";
+import { CategoryIconBox, getCategoryTheme } from "./CategoryBadge";
 
 const PROJECT_META = {
   backend: {
     name: "Backend API",
     description: "Serviços FastAPI, regras de negócio, CORS e performance.",
-    code: "BE",
-    accent: "bg-[#8B7CFF]",
-    avatar: "bg-[#7C6AF7]/25 text-[#C4BAFF] border-[#7C6AF7]/40",
-    bar: "bg-[#8B7CFF]",
+    ...getCategoryTheme("backend"),
   },
   frontend: {
     name: "Frontend Web",
     description: "Interface React, experiência de uso, filtros e componentes.",
-    code: "FE",
-    accent: "bg-sky-400",
-    avatar: "bg-sky-500/25 text-sky-300 border-sky-400/40",
-    bar: "bg-sky-400",
+    ...getCategoryTheme("frontend"),
   },
   devops: {
     name: "Infra & DevOps",
     description: "Contêineres Docker, Compose, healthchecks e pipelines CI.",
-    code: "DO",
-    accent: "bg-[#34E0AF]",
-    avatar: "bg-[#2DD4A4]/25 text-[#6EE7C8] border-[#2DD4A4]/40",
-    bar: "bg-[#34E0AF]",
+    ...getCategoryTheme("devops"),
   },
   database: {
     name: "Banco de Dados",
     description: "PostgreSQL, modelagem SQLAlchemy, índices e migrations.",
-    code: "DB",
-    accent: "bg-amber-400",
-    avatar: "bg-amber-500/25 text-amber-300 border-amber-400/40",
-    bar: "bg-amber-400",
+    ...getCategoryTheme("database"),
   },
   design: {
     name: "Design System",
     description: "Tokens visuais, tipografia, contraste e consistência de UI.",
-    code: "DS",
-    accent: "bg-pink-400",
-    avatar: "bg-pink-500/25 text-pink-300 border-pink-400/40",
-    bar: "bg-pink-400",
+    ...getCategoryTheme("design"),
   },
   docs: {
     name: "Documentação",
     description: "README, arquitetura, endpoints e guias de execução.",
-    code: "DC",
-    accent: "bg-zinc-400",
-    avatar: "bg-zinc-500/25 text-zinc-300 border-zinc-400/40",
-    bar: "bg-zinc-400",
+    ...getCategoryTheme("docs"),
   },
 };
 
@@ -94,14 +77,7 @@ function deriveProjectStatus(items) {
 }
 
 function ProjectIcon({ category }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="flex h-7 w-7 items-center justify-center rounded-md border border-[#28283C] bg-[#171824] font-mono text-[10px] font-semibold text-zinc-200"
-    >
-      {PROJECT_META[category]?.code ?? "TF"}
-    </span>
-  );
+  return <CategoryIconBox category={category} size="md" />;
 }
 
 export function ProjectsView({
@@ -202,18 +178,15 @@ export function ProjectsView({
 
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="hidden items-center -space-x-2 sm:flex">
-            {TASK_CATEGORIES.slice(0, 4).map(({ value, label }) => {
-              const meta = PROJECT_META[value];
-              return (
-                <span
-                  key={value}
-                  title={label}
-                  className={`flex h-7 w-7 items-center justify-center rounded-full border text-[10px] font-semibold ring-2 ring-[#090910] ${meta.avatar}`}
-                >
-                  {meta.code}
-                </span>
-              );
-            })}
+            {TASK_CATEGORIES.slice(0, 4).map(({ value }) => (
+              <CategoryIconBox
+                key={value}
+                category={value}
+                size="sm"
+                rounded="full"
+                className="bg-[#12121C] ring-2 ring-[#090910]"
+              />
+            ))}
             <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#2DD4A4]/30 bg-[#2DD4A4]/15 text-[10px] font-semibold text-[#34E0AF] ring-2 ring-[#090910]">
               +2
             </span>

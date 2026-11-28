@@ -1,48 +1,6 @@
-import {
-  CATEGORY_LABELS,
-  PRIORITY_LABELS,
-  STATUS_LABELS,
-} from "../constants/tasks";
-
-const CATEGORY_TAG_STYLES = {
-  backend: {
-    pill: "bg-[#7C6AF7]/15 text-[#B4A8FF]",
-    avatar: "bg-[#7C6AF7]/20 text-[#C4BAFF] border-[#7C6AF7]/30",
-    code: "BE",
-  },
-  frontend: {
-    pill: "bg-sky-500/15 text-sky-300",
-    avatar: "bg-sky-500/20 text-sky-300 border-sky-400/30",
-    code: "FE",
-  },
-  devops: {
-    pill: "bg-emerald-500/15 text-emerald-300",
-    avatar: "bg-emerald-500/20 text-emerald-300 border-emerald-400/30",
-    code: "DO",
-  },
-  database: {
-    pill: "bg-amber-500/15 text-amber-300",
-    avatar: "bg-amber-500/20 text-amber-300 border-amber-400/30",
-    code: "DB",
-  },
-  design: {
-    pill: "bg-violet-500/15 text-violet-300",
-    avatar: "bg-violet-500/20 text-violet-300 border-violet-400/30",
-    code: "DS",
-  },
-  docs: {
-    pill: "bg-zinc-500/15 text-zinc-300",
-    avatar: "bg-zinc-500/20 text-zinc-300 border-zinc-400/30",
-    code: "DC",
-  },
-};
-
-const PRIORITY_BADGE_STYLES = {
-  urgent: "border-rose-400/30 bg-rose-500/12 text-rose-300",
-  high: "border-amber-400/25 bg-amber-500/10 text-amber-300",
-  medium: "border-white/[0.1] bg-white/[0.04] text-zinc-300",
-  low: "border-white/[0.08] bg-white/[0.02] text-zinc-400",
-};
+import { STATUS_LABELS } from "../constants/tasks";
+import { CategoryIconBox, CategoryPill } from "./CategoryBadge";
+import { PriorityPill } from "./PriorityBadge";
 
 const MONTHS_PT = [
   "jan",
@@ -96,9 +54,6 @@ export function TaskCard({
   const overdue = isOverdue(task);
   const formattedDate = formatCompactDate(task.due_date);
   const quickAction = getQuickStatusAction(task.status);
-  const cat = CATEGORY_TAG_STYLES[task.category] ?? CATEGORY_TAG_STYLES.backend;
-  const priorityStyle =
-    PRIORITY_BADGE_STYLES[task.priority] ?? PRIORITY_BADGE_STYLES.medium;
 
   return (
     <li
@@ -138,11 +93,7 @@ export function TaskCard({
       )}
 
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-        <span
-          className={`rounded px-1.5 py-0.5 text-[10.5px] font-medium ${cat.pill}`}
-        >
-          {(CATEGORY_LABELS[task.category] ?? task.category).toLowerCase()}
-        </span>
+        <CategoryPill category={task.category} lowercase />
         {formattedDate && (
           <span
             className={`text-[10.5px] tabular-nums ${
@@ -160,11 +111,7 @@ export function TaskCard({
           <span className="font-mono text-[11px] tabular-nums text-[#6B6B85]">
             TF-{task.id}
           </span>
-          <span
-            className={`rounded border px-1.5 py-0.5 text-[10.5px] font-medium ${priorityStyle}`}
-          >
-            {PRIORITY_LABELS[task.priority] ?? task.priority}
-          </span>
+          <PriorityPill priority={task.priority} />
           {task.estimated_hours !== null &&
             task.estimated_hours !== undefined && (
               <span className="inline-flex items-center gap-1 text-[10.5px] tabular-nums text-[#6B6B85]">
@@ -186,13 +133,7 @@ export function TaskCard({
             )}
         </div>
 
-        <span
-          aria-hidden="true"
-          title={CATEGORY_LABELS[task.category] ?? task.category}
-          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[9px] font-semibold ${cat.avatar}`}
-        >
-          {cat.code}
-        </span>
+        <CategoryIconBox category={task.category} size="xs" rounded="full" />
       </div>
 
       <div className="mt-2.5 flex flex-wrap items-center justify-end gap-1.5 border-t border-[#1E1E2E] pt-2 opacity-80 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">

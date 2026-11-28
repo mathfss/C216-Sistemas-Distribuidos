@@ -5,70 +5,25 @@ import {
   STATUS_LABELS,
   TASK_CATEGORIES,
 } from "../constants/tasks";
-
-const CATEGORY_COLORS = {
-  backend: {
-    dot: "bg-[#8B7CFF]",
-    bar: "bg-[#8B7CFF]",
-    avatar: "bg-[#7C6AF7]/20 text-[#B4A8FF] border-[#7C6AF7]/30",
-    code: "BE",
-  },
-  frontend: {
-    dot: "bg-[#34E0AF]",
-    bar: "bg-[#34E0AF]",
-    avatar: "bg-[#2DD4A4]/20 text-[#6EE7C8] border-[#2DD4A4]/30",
-    code: "FE",
-  },
-  devops: {
-    dot: "bg-amber-400",
-    bar: "bg-amber-400",
-    avatar: "bg-amber-500/20 text-amber-300 border-amber-400/30",
-    code: "DO",
-  },
-  database: {
-    dot: "bg-pink-400",
-    bar: "bg-pink-400",
-    avatar: "bg-pink-500/20 text-pink-300 border-pink-400/30",
-    code: "DB",
-  },
-  design: {
-    dot: "bg-sky-400",
-    bar: "bg-sky-400",
-    avatar: "bg-sky-500/20 text-sky-300 border-sky-400/30",
-    code: "DS",
-  },
-  docs: {
-    dot: "bg-zinc-400",
-    bar: "bg-zinc-400",
-    avatar: "bg-zinc-500/20 text-zinc-300 border-zinc-400/30",
-    code: "DC",
-  },
-};
+import { CategoryIconBox, getCategoryTheme } from "./CategoryBadge";
+import { getPriorityTheme, PriorityIconBox } from "./PriorityBadge";
 
 const PRIORITY_LOAD_ITEMS = [
   {
     key: "urgent",
-    code: "UR",
     role: "Crítico · prazo obrigatório",
-    avatar: "bg-rose-500/20 text-rose-300 border-rose-400/30",
   },
   {
     key: "high",
-    code: "AL",
     role: "Alta prioridade",
-    avatar: "bg-amber-500/20 text-amber-300 border-amber-400/30",
   },
   {
     key: "medium",
-    code: "ME",
     role: "Fluxo padrão",
-    avatar: "bg-[#7C6AF7]/20 text-[#B4A8FF] border-[#7C6AF7]/30",
   },
   {
     key: "low",
-    code: "BX",
     role: "Baixa criticidade",
-    avatar: "bg-[#2DD4A4]/20 text-[#6EE7C8] border-[#2DD4A4]/30",
   },
 ];
 
@@ -181,7 +136,7 @@ export function CategoryProgressPanel({
       ) : (
         <div className="mt-4 divide-y divide-[#1D1D2C]">
           {rows.map((row) => {
-            const theme = CATEGORY_COLORS[row.value] ?? CATEGORY_COLORS.backend;
+            const theme = getCategoryTheme(row.value);
             const statusTag = getCategoryStatusTag(
               row.done,
               row.total,
@@ -199,10 +154,7 @@ export function CategoryProgressPanel({
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span
-                    aria-hidden="true"
-                    className={`h-2 w-2 shrink-0 rounded-full ${theme.dot}`}
-                  />
+                  <CategoryIconBox category={row.value} size="sm" />
                   <div className="min-w-0">
                     <p className="truncate text-[13px] font-medium text-zinc-100">
                       {row.label}
@@ -265,8 +217,12 @@ export function PriorityLoadPanel({
       </div>
 
       <div className="mt-4 divide-y divide-[#1D1D2C]">
-        {PRIORITY_LOAD_ITEMS.map(({ key, code, role, avatar }) => {
+        {PRIORITY_LOAD_ITEMS.map(({ key, role }) => {
           const count = summary?.by_priority?.[key] ?? 0;
+          const totalTasks = summary?.total ?? tasks.length;
+          const sharePct =
+            totalTasks > 0 ? Math.round((count / totalTasks) * 100) : 0;
+          const theme = getPriorityTheme(key);
           const selected = activePriority === key;
 
           return (
@@ -279,12 +235,7 @@ export function PriorityLoadPanel({
               }`}
             >
               <div className="flex min-w-0 items-center gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold ${avatar}`}
-                >
-                  {code}
-                </span>
+                <PriorityIconBox priority={key} size="sm" />
                 <div className="min-w-0">
                   <p className="truncate text-[13px] font-medium text-zinc-100">
                     {PRIORITY_LABELS[key]}
@@ -293,13 +244,21 @@ export function PriorityLoadPanel({
                 </div>
               </div>
 
-              <div className="shrink-0 text-right">
-                <p className="text-sm leading-tight font-semibold tabular-nums text-white">
-                  {count}
-                </p>
-                <p className="text-[10px] text-[#7C7C96]">
-                  {count === 1 ? "tarefa" : "tarefas"}
-                </p>
+              <div className="flex shrink-0 items-center gap-2.5">
+                <span className="hidden h-1.5 w-10 overflow-hidden rounded-full bg-white/[0.07] sm:block">
+                  <span
+                    className={`block h-full rounded-full ${theme.bar}`}
+                    style={{ width: `${sharePct}%` }}
+                  />
+                </span>
+                <div className="w-11 text-right">
+                  <p className="text-sm leading-tight font-semibold tabular-nums text-white">
+                    {count}
+                  </p>
+                  <p className="text-[10px] text-[#7C7C96]">
+                    {count === 1 ? "tarefa" : "tarefas"}
+                  </p>
+                </div>
               </div>
             </button>
           );
@@ -333,20 +292,18 @@ export function RecentActivityPanel({ tasks }) {
       ) : (
         <div className="mt-4 space-y-3.5">
           {recent.map((task) => {
-            const theme =
-              CATEGORY_COLORS[task.category] ?? CATEGORY_COLORS.backend;
             const statusText = STATUS_LABELS[task.status] ?? task.status;
             const categoryText =
               CATEGORY_LABELS[task.category] ?? task.category;
 
             return (
               <div key={task.id} className="flex items-start gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold ${theme.avatar}`}
-                >
-                  {theme.code}
-                </span>
+                <CategoryIconBox
+                  category={task.category}
+                  size="sm"
+                  rounded="full"
+                  className="mt-0.5"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs leading-snug text-[#9B9BB5]">
                     <span className="font-medium text-zinc-200">
