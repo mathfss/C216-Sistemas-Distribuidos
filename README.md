@@ -6,7 +6,7 @@ O **TaskFlow** é uma aplicação web full-stack para gestão de tarefas, projet
 
 ## Vídeo demonstrativo
 
-- **Link do vídeo:** *[inserir link do YouTube não listado ou OneDrive antes da entrega no Teams]*
+- **Link do vídeo:** https://youtu.be/R6VGpnkohxo
 
 ## Funcionalidades
 
